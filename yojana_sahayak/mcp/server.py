@@ -1,35 +1,32 @@
 """
-Yojana Sahayak MCP Server
-==========================
+Yojana Sahayak MCP server (stdio).
 
-Exposes Indian government scheme data as MCP (Model Context Protocol) tools.
-Designed for integration with agentic AI systems — including air-gapped,
-on-premise deployments where LLMs invoke tools via stdio transport.
+Tools
+  * search_schemes(query, top_k)                 — semantic search over curated facts
+  * get_scheme_details(scheme_name, field, language)
+  * check_eligibility(scheme_name, user_context, language)
+  * find_schemes_for_profile(description, age, language) — discovery
+  * list_schemes()
 
-Tools:
-    - search_schemes      — Semantic search over 585+ scheme facts
-    - get_scheme_details  — Retrieve specific scheme info by name and field
-    - check_eligibility   — Fetch eligibility criteria for a named scheme
-    - list_schemes        — List all indexed scheme names
+Protocol hygiene: stdout carries JSON-RPC only. All logging goes to stderr and
+the index is built at startup, before the first request.
 
-Transport: stdio (default) — zero network dependency, ideal for air-gapped use.
-
-Usage:
-    python -m yojana_sahayak.mcp.server
-    # or: yojana-mcp
+    python -m yojana_sahayak.mcp.server      # or: yojana-mcp
 """
 
-import json
-import sys
-from pathlib import Path
-from typing import Optional
+from __future__ import annotations
 
-# Lazy imports to keep startup fast
+import json
+import logging
+import sys
+
+from yojana_sahayak.kb import FIELDS, find_schemes, load_kb
+
+log = logging.getLogger("yojana_sahayak.mcp")
 _retriever = None
 
 
 def _get_retriever():
-    """Lazy-initialize the scheme retriever."""
     global _retriever
     if _retriever is None:
         from yojana_sahayak.rag.retriever import SchemeRetriever
@@ -38,215 +35,180 @@ def _get_retriever():
     return _retriever
 
 
-def _load_core_schemes() -> dict:
-    """Load core scheme metadata for direct lookup."""
-    core_path = Path(__file__).parent.parent.parent / "data" / "core_schemes.jsonl"
-    schemes = {}
-    if core_path.exists():
-        with open(core_path, encoding="utf-8") as f:
-            for line in f:
-                rec = json.loads(line)
-                name = rec.get("scheme_name", "")
-                if name not in schemes:
-                    schemes[name] = {}
-                field = rec.get("field", "")
-                msgs = rec.get("messages", [])
-                answer = next(
-                    (m["content"] for m in msgs if m["role"] == "assistant"), ""
-                )
-                if field and answer:
-                    schemes[name][field] = answer
-    return schemes
+def _lang(language: str) -> str:
+    return "hi" if (language or "").lower() in ("hi", "hindi", "हिंदी") else "en"
 
 
-# ── MCP Tool Implementations ─────────────────────────────────────────────────
+def _resolve(scheme_name: str):
+    """KB scheme(s) for a user-supplied name: alias match, then semantic fallback."""
+    name = (scheme_name or "").strip()
+    if not name:
+        return []
+    found = find_schemes(name)
+    if found:
+        return found
+    hits = _get_retriever().retrieve(name, top_k=1, kb_only=True)
+    if hits and hits[0]["score"] >= 0.6:
+        return [load_kb().get(hits[0]["scheme_id"])]
+    return []
+
+
+def _scheme_card(s, lang: str, fields=FIELDS) -> dict:
+    kb = load_kb()
+    return {
+        "scheme_id": s.id,
+        "scheme": s.title(lang),
+        "summary": s.summary[lang],
+        **{f: s.text(f, lang) for f in fields},
+        "source_url": s.source_url,
+        "helpline": s.helpline,
+        "as_of": kb.as_of,
+        "needs_review": s.review or None,
+    }
+
+
+# ── Tool implementations (plain functions — unit-testable) ────────────────────
 
 def search_schemes(query: str, top_k: int = 3) -> list[dict]:
-    """
-    Semantic search over Indian government scheme facts.
-
-    Args:
-        query: Natural language query in Hindi or English.
-               Examples: 'PM Kisan ke liye kaun eligible hai?',
-                         'What are the benefits of Ayushman Bharat?'
-        top_k: Number of results to return (default 3).
-
-    Returns:
-        List of matching scheme facts with scheme name, field, answer, and relevance score.
-    """
-    retriever = _get_retriever()
-    return retriever.retrieve(query, top_k=top_k)
-
-
-def get_scheme_details(scheme_name: str,
-                       field: Optional[str] = None) -> dict:
-    """
-    Get details about a specific government scheme.
-
-    Args:
-        scheme_name: Name of the scheme (e.g., 'PM Kisan', 'Ayushman Bharat').
-        field: Specific field to retrieve. One of:
-               'eligibility', 'benefits', 'description', 'application_process'.
-               If None, returns all available fields.
-
-    Returns:
-        Dict with scheme info. Keys are field names, values are descriptions.
-    """
-    schemes = _load_core_schemes()
-
-    # Fuzzy match on scheme name
-    name_lower = scheme_name.lower()
-    matched = None
-    for name in schemes:
-        if name_lower in name.lower() or name.lower() in name_lower:
-            matched = name
-            break
-
-    if not matched:
-        # Fall back to semantic search
-        results = search_schemes(scheme_name, top_k=1)
-        if results:
-            return {
-                "scheme": results[0]["scheme"],
-                "field": results[0]["field"],
-                "info": results[0]["answer"],
-                "source": "semantic_search",
-            }
-        return {"error": f"No information found for '{scheme_name}'"}
-
-    info = schemes[matched]
-    if field and field in info:
-        return {"scheme": matched, "field": field, "info": info[field]}
-    return {"scheme": matched, "fields": info}
-
-
-def check_eligibility(scheme_name: str, user_context: str = "") -> dict:
-    """
-    Retrieve eligibility criteria for a government scheme.
-
-    Args:
-        scheme_name: Name of the scheme (e.g., 'PM Kisan', 'Ayushman Bharat').
-        user_context: Optional user profile (e.g., 'farmer with 2 acres land in UP').
-                      When provided, it is included in the response alongside the
-                      eligibility text so the calling agent can assess fit.
-
-    Returns:
-        Dict with 'eligibility_criteria' text. If user_context was given, also
-        includes 'user_context' and a 'note' prompting the agent to compare.
-    """
-    query = f"{scheme_name} eligibility {user_context}".strip()
-    results = search_schemes(query, top_k=2)
-
-    eligibility_results = [r for r in results if r["field"] == "eligibility"]
-    if not eligibility_results:
-        eligibility_results = results
-
-    if not eligibility_results:
-        return {"error": f"No eligibility information found for '{scheme_name}'"}
-
-    out = {
-        "scheme": eligibility_results[0]["scheme"],
-        "eligibility_criteria": eligibility_results[0]["answer"],
-        "confidence": eligibility_results[0]["score"],
-    }
-    if user_context:
-        out["user_context"] = user_context
-        out["note"] = (
-            "Compare 'user_context' against 'eligibility_criteria' "
-            "to determine whether this person qualifies."
-        )
+    """Semantic search. top_k is clamped to 1–10."""
+    top_k = max(1, min(int(top_k or 3), 10))
+    out = []
+    for r in _get_retriever().retrieve(query, top_k=top_k):
+        out.append({k: r.get(k) for k in
+                    ("scheme_id", "scheme", "field", "lang", "text", "score", "source_url", "kind")})
     return out
 
 
+def get_scheme_details(scheme_name: str, field: str | None = None, language: str = "en") -> dict:
+    lang = _lang(language)
+    if field and field not in FIELDS:
+        return {"error": f"Unknown field '{field}'. Use one of: {', '.join(FIELDS)}."}
+    schemes = _resolve(scheme_name)
+    if not schemes:
+        return {"error": f"No verified information for '{scheme_name}'.",
+                "hint": "Call list_schemes for covered schemes, or search myscheme.gov.in."}
+    if len(schemes) > 1:
+        return {"ambiguous": True, "matches": [_scheme_card(s, lang, (field,) if field else FIELDS)
+                                               for s in schemes]}
+    return _scheme_card(schemes[0], lang, (field,) if field else FIELDS)
+
+
+def check_eligibility(scheme_name: str, user_context: str = "", language: str = "en") -> dict:
+    lang = _lang(language)
+    schemes = _resolve(scheme_name)
+    if not schemes:
+        return {"available": False, "error": f"No verified information for '{scheme_name}'."}
+    out = {"available": True, "results": []}
+    for s in schemes:
+        out["results"].append({
+            "scheme_id": s.id, "scheme": s.title(lang),
+            "eligibility_criteria": s.text("eligibility", lang),
+            "age_range": [s.min_age, s.max_age], "for_gender": s.gender,
+            "source_url": s.source_url, "as_of": load_kb().as_of,
+        })
+    if user_context:
+        out["user_context"] = user_context
+        out["note"] = ("Compare user_context with eligibility_criteria to decide; if facts are "
+                       "missing (income, land, age), ask the user rather than guessing.")
+    return out
+
+
+def find_schemes_for_profile(description: str, age: int | None = None,
+                             language: str = "en") -> dict:
+    from yojana_sahayak.agent.discovery import match_schemes, profile_from_text
+    lang = _lang(language)
+    profile = profile_from_text(description or "")
+    if age:
+        profile.age = int(age)
+        if profile.age >= 60:
+            profile.audiences.add("senior")
+    if profile.is_empty():
+        return {"matches": [], "note": "Describe the person (e.g. 'widow, 45, BPL') or a need."}
+    return {
+        "profile": {"audiences": sorted(profile.audiences), "needs": sorted(profile.needs),
+                    "age": profile.age, "gender": profile.gender},
+        "matches": [{"scheme_id": m.scheme.id, "scheme": m.scheme.title(lang),
+                     "summary": m.scheme.summary[lang], "why": m.reasons,
+                     "source_url": m.scheme.source_url}
+                    for m in match_schemes(profile)],
+    }
+
+
 def list_schemes() -> dict:
-    """
-    List all government schemes in the knowledge base.
+    kb = load_kb()
+    retr = _get_retriever()
+    return {
+        "curated_count": len(kb.schemes),
+        "curated": [{"scheme_id": s.id, "scheme": s.title("en")} for s in kb.schemes],
+        "longtail_count": retr.stats.get("longtail_schemes", 0),
+        "as_of": kb.as_of,
+    }
 
-    Returns:
-        Dict with 'count' and 'schemes' (sorted list of unique scheme names).
-    """
-    retriever = _get_retriever()
-    names = retriever.scheme_names          # public property, no private access
-    return {"count": len(names), "schemes": names}
 
+# ── MCP wiring ────────────────────────────────────────────────────────────────
 
-# ── MCP Server (FastMCP) ─────────────────────────────────────────────────────
+def _dump(fn, *args) -> str:
+    try:
+        return json.dumps(fn(*args), ensure_ascii=False, indent=2)
+    except Exception as exc:
+        log.exception("Tool failed")
+        return json.dumps({"error": str(exc)}, ensure_ascii=False)
+
 
 def create_mcp_server():
-    """Create and configure the MCP server with all tools."""
     try:
         from mcp.server.fastmcp import FastMCP
     except ImportError:
-        print("Install MCP SDK: pip install 'mcp[cli]'", file=sys.stderr)
+        print("Install MCP SDK: pip install 'yojana-sahayak[mcp]'", file=sys.stderr)
         sys.exit(1)
 
-    mcp = FastMCP(
-        "yojana-sahayak",
-        instructions=(
-            "Indian Government Scheme Assistant — search, retrieve, and check "
-            "eligibility for 2,872+ central and state government welfare schemes. "
-            "Supports Hindi and English queries."
-        ),
-    )
+    kb = load_kb()
+    mcp = FastMCP("yojana-sahayak", instructions=(
+        f"Indian government welfare scheme assistant. Verified facts (Hindi + English) for "
+        f"{len(kb.schemes)} major central schemes, as of {kb.as_of}, each with its official "
+        f"source. Use find_schemes_for_profile when the user describes themselves, "
+        f"get_scheme_details for a named scheme. Always pass the source_url on to the user."
+    ))
 
     @mcp.tool(name="search_schemes")
     def _search_schemes(query: str, top_k: int = 3) -> str:
-        """
-        Semantic search over 585+ Indian government scheme facts.
-        Query in Hindi, English, or Hinglish.
-        Returns ranked list of matching scheme facts with scheme name, field, answer, and score.
-        """
-        try:
-            results = search_schemes(query, top_k)
-            return json.dumps(results, ensure_ascii=False, indent=2)
-        except Exception as exc:
-            return json.dumps({"error": str(exc)}, ensure_ascii=False)
+        """Semantic search over scheme facts (Hindi, Hinglish or English). top_k: 1–10."""
+        return _dump(search_schemes, query, top_k)
 
     @mcp.tool(name="get_scheme_details")
-    def _get_scheme_details(scheme_name: str, field: str = "") -> str:
-        """
-        Get details about a specific Indian government scheme.
-        scheme_name: e.g. 'PM Kisan', 'Ayushman Bharat', 'Ujjwala Yojana'.
-        field (optional): one of 'eligibility', 'benefits', 'description', 'application_process'.
-        Omit field to get all available information for the scheme.
-        """
-        try:
-            result = get_scheme_details(scheme_name, field or None)
-            return json.dumps(result, ensure_ascii=False, indent=2)
-        except Exception as exc:
-            return json.dumps({"error": str(exc)}, ensure_ascii=False)
+    def _get_scheme_details(scheme_name: str, field: str = "", language: str = "en") -> str:
+        """Facts for a scheme, e.g. 'PM Kisan', 'Ayushman Bharat', 'उज्ज्वला'.
+        field (optional): eligibility | benefits | application_process | description.
+        language: 'en' or 'hi'."""
+        return _dump(get_scheme_details, scheme_name, field or None, language)
 
     @mcp.tool(name="check_eligibility")
-    def _check_eligibility(scheme_name: str, user_context: str = "") -> str:
-        """
-        Fetch eligibility criteria for an Indian government scheme.
-        Optionally pass user_context (e.g. 'farmer with 2 acres in UP') —
-        it will be returned alongside the criteria so you can compare and assess fit.
-        """
-        try:
-            result = check_eligibility(scheme_name, user_context)
-            return json.dumps(result, ensure_ascii=False, indent=2)
-        except Exception as exc:
-            return json.dumps({"error": str(exc)}, ensure_ascii=False)
+    def _check_eligibility(scheme_name: str, user_context: str = "", language: str = "en") -> str:
+        """Eligibility criteria for a scheme, plus age range and gender restriction.
+        Pass user_context (e.g. 'farmer, 2 acres, UP') to compare against the criteria."""
+        return _dump(check_eligibility, scheme_name, user_context, language)
+
+    @mcp.tool(name="find_schemes_for_profile")
+    def _find_schemes_for_profile(description: str, age: int = 0, language: str = "en") -> str:
+        """Schemes a person may qualify for, from a description such as
+        'widow, 45, poor family' or 'मैं किसान हूं, लोन चाहिए'. Returns reasons per match."""
+        return _dump(find_schemes_for_profile, description, age or None, language)
 
     @mcp.tool(name="list_schemes")
     def _list_schemes() -> str:
-        """
-        List all government schemes currently in the knowledge base.
-        Returns total count and a sorted list of scheme names.
-        """
-        try:
-            result = list_schemes()
-            return json.dumps(result, ensure_ascii=False, indent=2)
-        except Exception as exc:
-            return json.dumps({"error": str(exc)}, ensure_ascii=False)
+        """All schemes with verified facts, plus the knowledge-base date."""
+        return _dump(list_schemes)
 
     return mcp
 
 
-def main():
-    """Run the MCP server (stdio transport by default)."""
+def main() -> None:
+    from yojana_sahayak.offline import enable_offline_if_ready
+    enable_offline_if_ready()
+    logging.basicConfig(stream=sys.stderr, level=logging.INFO,
+                        format="%(levelname)s %(name)s: %(message)s")
     server = create_mcp_server()
+    _get_retriever()          # build/load index before serving (keeps first call fast)
     server.run(transport="stdio")
 
 

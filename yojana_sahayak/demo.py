@@ -1,639 +1,86 @@
 """
-Gradio Web Demo for Yojana Sahayak.
+Gradio web app for Yojana Sahayak.
 
-Usage:
-    python -m yojana_sahayak.demo
-    # or
-    python -m yojana_sahayak.cli --gradio
+    python -m yojana_sahayak.cli --gradio            # local only (127.0.0.1)
+    python -m yojana_sahayak.cli --gradio --share    # public link (needs internet)
+
+Design notes
+  * Hindi-first, bilingual UI; answer language follows the question (or the toggle).
+  * One tap to ask by voice: recording stops → the question is answered.
+  * Every user / ASR / data string is escaped before rendering.
+  * Conversation memory is per browser session (gr.State), never shared.
+  * Handlers never leave a spinner behind: failures become a friendly message,
+    and a TTS failure still shows the text answer.
 """
+
+from __future__ import annotations
+
+import html
+import json
+import logging
+import re
+import time
 
 import gradio as gr
+
+from yojana_sahayak.agent import answer as A
+from yojana_sahayak.agent.discovery import (
+    AUDIENCE_LABELS, NEED_LABELS, Profile, match_schemes,
+)
 from yojana_sahayak.agent.pipeline import YojanaPipeline
+from yojana_sahayak.agent.responder import ConversationState
+from yojana_sahayak.config import (
+    FEEDBACK_PATH, GRADIO_SERVER_NAME, GRADIO_SERVER_PORT, MAX_DISCOVERY_RESULTS,
+)
+from yojana_sahayak.kb import load_kb
 
-_pipeline = None
+log = logging.getLogger(__name__)
 
-# ── Content ───────────────────────────────────────────────────────────────────
+_pipeline: YojanaPipeline | None = None
 
-HEADER_HTML = """
+LANG_CHOICES = ["Auto", "हिंदी", "English"]
+_LANG_CODE = {"Auto": "auto", "हिंदी": "hi", "English": "en"}
+
+EXAMPLES = [
+    "पीएम किसान में कितना पैसा मिलता है?",
+    "Ayushman card kaise banega?",
+    "मैं विधवा हूं, मेरे लिए कौन सी योजना है?",
+    "Ujjwala gas connection ke liye kaun eligible hai?",
+    "I am a farmer, which schemes can I get?",
+    "मुद्रा लोन के लिए क्या कागज़ चाहिए?",
+]
+
+HEADER = """
 <div class="ys-header">
-  <div style="display:flex;align-items:center;gap:0.55rem;flex-shrink:0;">
-    <span style="font-size:1.55rem;line-height:1;">🇮🇳</span>
-    <div>
-      <div style="font-size:1.05rem;font-weight:800;color:#fff;letter-spacing:-0.02em;line-height:1.15;">Yojana Sahayak</div>
-      <div style="font-size:0.68rem;color:rgba(255,255,255,0.58);line-height:1.2;">Sovereign Voice Agent · Indian Government Schemes</div>
-    </div>
-  </div>
-  <div style="display:flex;flex-wrap:wrap;gap:0.28rem;align-items:center;">
-    <span class="ys-badge">🎙️ Whisper MLX</span>
-    <span class="ys-badge">🔍 FAISS RAG</span>
-    <span class="ys-badge">🧠 Qwen2.5 QLoRA</span>
-    <span class="ys-badge ys-badge-active"><span class="ys-pulse-dot"></span>&nbsp;Active</span>
-    <span class="ys-badge ys-badge-stats">24% WER &nbsp;·&nbsp; RTF 0.37 &nbsp;·&nbsp; 585 schemes</span>
-  </div>
+  <div class="ys-title">🇮🇳 योजना सहायक <span>Yojana Sahayak</span></div>
+  <div class="ys-sub">सरकारी योजनाओं की जानकारी — बोलकर या लिखकर पूछें ·
+  Ask about government schemes by voice or text</div>
 </div>
-<div class="ys-tricolor"></div>
 """
 
-CHIPS_HTML = """
-<div class="ys-chips-wrap">
-  <div class="ys-chips-label">Try an example:</div>
-  <div class="ys-chips-grid">
-    <button class="ys-chip" onclick="ysSetQuery('PM Kisan ke liye kaun eligible hai?')">🌾 PM Kisan</button>
-    <button class="ys-chip" onclick="ysSetQuery('Ayushman Bharat ke benefits kya hain?')">🏥 Ayushman</button>
-    <button class="ys-chip" onclick="ysSetQuery('Ujjwala Yojana mein gas connection kaise milega?')">🔥 Ujjwala</button>
-    <button class="ys-chip" onclick="ysSetQuery('PM Awas Yojana ke liye kaun apply kar sakta hai?')">🏠 PM Awas</button>
-    <button class="ys-chip" onclick="ysSetQuery('Mudra loan ke liye kya documents chahiye?')">💰 Mudra</button>
-    <button class="ys-chip" onclick="ysSetQuery('Sukanya Samriddhi Yojana kya hai?')">👧 Sukanya</button>
-  </div>
-</div>
-<script>
-function ysSetQuery(text) {
-  var el = document.querySelector('#ys-text-input textarea');
-  if (!el) return;
-  var setter = Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value').set;
-  setter.call(el, text);
-  el.dispatchEvent(new Event('input', {bubbles: true}));
-}
-</script>
-"""
-
-LATENCY_TEMPLATE = """\
-<div class="ys-latency-row">
-  <div class="ys-lat-card {asr_cls}">
-    <div class="ys-lat-value">{asr}</div>
-    <div class="ys-lat-label">🎙️ ASR</div>
-  </div>
-  <div class="ys-lat-card {rag_cls}">
-    <div class="ys-lat-value">{rag}</div>
-    <div class="ys-lat-label">🔍 RAG</div>
-  </div>
-  <div class="ys-lat-card {llm_cls}">
-    <div class="ys-lat-value">{llm}</div>
-    <div class="ys-lat-label">🧠 LLM</div>
-  </div>
-  <div class="ys-lat-card ys-lat-total {total_cls}">
-    <div class="ys-lat-value">{total}</div>
-    <div class="ys-lat-label">⚡ Total</div>
-  </div>
-</div>"""
-
-LATENCY_EMPTY = """\
-<div class="ys-latency-row">
-  <div class="ys-lat-card"><div class="ys-lat-value">—</div><div class="ys-lat-label">🎙️ ASR</div></div>
-  <div class="ys-lat-card"><div class="ys-lat-value">—</div><div class="ys-lat-label">🔍 RAG</div></div>
-  <div class="ys-lat-card"><div class="ys-lat-value">—</div><div class="ys-lat-label">🧠 LLM</div></div>
-  <div class="ys-lat-card ys-lat-total"><div class="ys-lat-value">—</div><div class="ys-lat-label">⚡ Total</div></div>
-</div>"""
-
-# Pipeline progress for voice (ASR is first active stage)
-RUNNING_HTML = """\
-<div class="ys-pipeline-progress">
-  <div class="ys-pp-stage ys-pp-s1">🎙️ ASR</div>
-  <div class="ys-pp-arrow">→</div>
-  <div class="ys-pp-stage ys-pp-s2">🔄 Rewrite</div>
-  <div class="ys-pp-arrow">→</div>
-  <div class="ys-pp-stage ys-pp-s3">🔍 RAG</div>
-  <div class="ys-pp-arrow">→</div>
-  <div class="ys-pp-stage ys-pp-s4">🧠 LLM</div>
-  <div class="ys-pp-arrow">→</div>
-  <div class="ys-pp-stage ys-pp-s5">🔊 TTS</div>
-</div>"""
-
-# Pipeline progress for text (ASR skipped, Rewrite is first active stage)
-RUNNING_HTML_TEXT = """\
-<div class="ys-pipeline-progress">
-  <div class="ys-pp-skip">⟨text⟩</div>
-  <div class="ys-pp-arrow">→</div>
-  <div class="ys-pp-stage ys-pp-s1">🔄 Rewrite</div>
-  <div class="ys-pp-arrow">→</div>
-  <div class="ys-pp-stage ys-pp-s2">🔍 RAG</div>
-  <div class="ys-pp-arrow">→</div>
-  <div class="ys-pp-stage ys-pp-s3">🧠 LLM</div>
-  <div class="ys-pp-arrow">→</div>
-  <div class="ys-pp-stage ys-pp-s4">🔊 TTS</div>
-</div>"""
-
-ARCH_HTML = """\
-<div class="ys-arch-flow">
-  <div class="ys-arch-box" style="border-left:4px solid #0369a1;">
-    <span class="ys-arch-icon">🎙️</span>
-    <div>
-      <div class="ys-arch-title">ASR — Whisper large-v3-turbo</div>
-      <div class="ys-arch-sub">MLX · 24% WER · RTF 0.37 (2.7× real-time)</div>
-    </div>
-  </div>
-  <div class="ys-arch-connector">↓</div>
-  <div class="ys-arch-box" style="border-left:4px solid #0891b2;">
-    <span class="ys-arch-icon">🔄</span>
-    <div>
-      <div class="ys-arch-title">Query Rewrite</div>
-      <div class="ys-arch-sub">ASR correction dict · Hinglish normalization</div>
-    </div>
-  </div>
-  <div class="ys-arch-connector">↓</div>
-  <div class="ys-arch-box" style="border-left:4px solid #15803d;">
-    <span class="ys-arch-icon">🔍</span>
-    <div>
-      <div class="ys-arch-title">RAG — FAISS IndexFlatIP</div>
-      <div class="ys-arch-sub">paraphrase-multilingual-MiniLM-L12-v2 · top-k=3 · cosine ≥ 0.40</div>
-    </div>
-  </div>
-  <div class="ys-arch-connector">↓</div>
-  <div class="ys-arch-box" style="border-left:4px solid #7e22ce;">
-    <span class="ys-arch-icon">🧠</span>
-    <div>
-      <div class="ys-arch-title">LLM — Qwen2.5-1.5B QLoRA</div>
-      <div class="ys-arch-sub">4-bit MLX · perplexity 1.15 · 39,957 instruct pairs</div>
-    </div>
-  </div>
-  <div class="ys-arch-connector">↓</div>
-  <div class="ys-arch-box" style="border-left:4px solid #c2410c;">
-    <span class="ys-arch-icon">🔊</span>
-    <div>
-      <div class="ys-arch-title">TTS</div>
-      <div class="ys-arch-sub">macOS AVSpeechSynthesizer · Hindi + English</div>
-    </div>
-  </div>
-</div>
-<div class="ys-arch-stats-row">
-  <div class="ys-arch-stat"><span class="ys-arch-stat-val">585</span><span class="ys-arch-stat-lbl">Scheme Facts</span></div>
-  <div class="ys-arch-stat"><span class="ys-arch-stat-val">2,872</span><span class="ys-arch-stat-lbl">Schemes</span></div>
-  <div class="ys-arch-stat"><span class="ys-arch-stat-val">39.9K</span><span class="ys-arch-stat-lbl">Instruct Pairs</span></div>
-  <div class="ys-arch-stat"><span class="ys-arch-stat-val">dim 384</span><span class="ys-arch-stat-lbl">FAISS Index</span></div>
-</div>"""
-
-CHATBOT_PLACEHOLDER = """\
+PLACEHOLDER = """
 <div class="ys-welcome">
-  <div style="font-size:3rem;">🇮🇳</div>
-  <h3 style="margin:0.75rem 0 0.25rem;color:#1e293b;font-size:1.1rem;">Yojana Sahayak</h3>
-  <p style="color:#64748b;font-size:0.88rem;max-width:340px;margin:0 auto;">
-    Ask about any Indian government welfare scheme in Hindi, English, or Hinglish
-  </p>
-  <div style="margin-top:1.5rem;display:flex;flex-wrap:wrap;gap:0.5rem;justify-content:center;">
-    <span class="ys-welcome-chip">🌾 "PM Kisan eligibility"</span>
-    <span class="ys-welcome-chip">🏥 "Ayushman Bharat benefits"</span>
-    <span class="ys-welcome-chip">🔥 "Ujjwala gas connection"</span>
-  </div>
-  <p style="color:#94a3b8;font-size:0.75rem;margin-top:1.5rem;">
-    🎙️ Use voice tab or ⌨️ type your question
-  </p>
-</div>"""
-
-# JS injected once — finds the latest response's word spans in the chatbot bubble
-# and highlights the current word as audio plays.
-HIGHLIGHT_SCRIPT = """
-<script>
-(function () {
-    var bound = null;
-
-    function latestTranscript() {
-        var els = document.querySelectorAll('.ys-transcript');
-        var best = null, bestV = -1;
-        els.forEach(function (el) {
-            var v = parseInt(el.getAttribute('data-ysv') || '0', 10);
-            if (v > bestV) { bestV = v; best = el; }
-        });
-        return best;
-    }
-
-    function onTimeUpdate() {
-        var transcript = latestTranscript();
-        if (!transcript || !bound || !bound.duration) return;
-        var words = transcript.querySelectorAll('.ys-word');
-        if (!words.length) return;
-        var idx = Math.floor((bound.currentTime / bound.duration) * words.length);
-        idx = Math.min(idx, words.length - 1);
-        words.forEach(function (w, i) {
-            w.classList.toggle('ys-highlight', i === idx);
-        });
-    }
-
-    function onEnded() {
-        document.querySelectorAll('.ys-word.ys-highlight').forEach(function (w) {
-            w.classList.remove('ys-highlight');
-        });
-    }
-
-    function tryBind() {
-        var el = document.querySelector('#ys-audio-out audio');
-        if (!el || el === bound) return;
-        if (bound) {
-            bound.removeEventListener('timeupdate', onTimeUpdate);
-            bound.removeEventListener('ended', onEnded);
-        }
-        bound = el;
-        bound.addEventListener('timeupdate', onTimeUpdate);
-        bound.addEventListener('ended', onEnded);
-    }
-
-    var obs = new MutationObserver(tryBind);
-    function init() {
-        obs.observe(document.body, { childList: true, subtree: true });
-        tryBind();
-    }
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-    } else {
-        init();
-    }
-})();
-</script>
+  <div style="font-size:2.4rem">🙏</div>
+  <p><b>नमस्ते!</b> किसी योजना के बारे में पूछें, या अपने बारे में बताएं।</p>
+  <p class="ys-muted">Ask about a scheme, or tell me about yourself — e.g. "I am a farmer".</p>
+</div>
 """
 
 CSS = """
-/* ── Variables ── */
-:root {
-  --ys-primary: #1e40af;
-  --ys-primary-light: #3b82f6;
-  --ys-accent-saffron: #ff9933;
-  --ys-accent-green: #138808;
-  --ys-bg-subtle: #f8fafc;
-  --ys-border: #e2e8f0;
-  --ys-text: #1e293b;
-  --ys-text-muted: #64748b;
-  --ys-radius: 10px;
-}
-
-footer { display: none !important; }
-body { overflow: hidden !important; }
-
-.gradio-container {
-  max-width: 100% !important;
-  padding: 0.45rem 0.65rem 0 !important;
-}
-
-/* ── Header ── */
-.ys-header {
-  background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 50%, #0f3460 100%);
-  border-radius: var(--ys-radius) var(--ys-radius) 0 0;
-  padding: 0.6rem 1.1rem;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-  font-family: system-ui, -apple-system, sans-serif;
-}
-
-/* Indian tricolor accent bar */
-.ys-tricolor {
-  height: 3px;
-  background: linear-gradient(to right, #ff9933 33.3%, #ffffff 33.3% 66.6%, #138808 66.6%);
-  border-radius: 0 0 4px 4px;
-  margin-bottom: 0.4rem;
-}
-
-/* ── Badges ── */
-.ys-badge {
-  background: rgba(255,255,255,0.11);
-  border: 1px solid rgba(255,255,255,0.2);
-  border-radius: 20px;
-  padding: 0.15rem 0.55rem;
-  font-size: 0.68rem;
-  color: #e2e8f0;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.25rem;
-}
-.ys-badge-active {
-  background: rgba(19,136,8,0.25) !important;
-  border-color: rgba(19,136,8,0.5) !important;
-  color: #86efac !important;
-}
-.ys-badge-stats {
-  color: rgba(255,255,255,0.65) !important;
-  font-size: 0.66rem !important;
-}
-
-/* Pulsing green dot */
-.ys-pulse-dot {
-  display: inline-block;
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: #4ade80;
-  animation: ys-pulse 2s ease-in-out infinite;
-}
-@keyframes ys-pulse {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50% { opacity: 0.45; transform: scale(0.7); }
-}
-
-/* ── Tab nav ── */
-.tab-nav { border-bottom: 2px solid var(--ys-border) !important; }
-.tab-nav button {
-  font-size: 0.85rem !important;
-  font-weight: 500 !important;
-  padding: 0.4rem 0.8rem !important;
-}
-.tab-nav button.selected {
-  color: var(--ys-primary) !important;
-  border-bottom-color: var(--ys-primary) !important;
-  font-weight: 600 !important;
-}
-
-/* ── Primary buttons ── */
-button.primary {
-  background: linear-gradient(135deg, #1e40af, #1d4ed8) !important;
-  border: none !important;
-  font-weight: 600 !important;
-  letter-spacing: 0.01em !important;
-  box-shadow: 0 2px 6px rgba(30,64,175,0.3) !important;
-  transition: opacity 0.15s !important;
-}
-button.primary:hover { opacity: 0.9 !important; }
-
-/* ── Left panel ── */
-.ys-left-col {
-  overflow-y: auto !important;
-  overflow-x: hidden !important;
-  height: 100% !important;
-  max-height: calc(100vh - 110px) !important;
-  padding-right: 2px !important;
-  display: flex !important;
-  flex-direction: column !important;
-  gap: 0.4rem !important;
-}
-
-/* ── Section divider ── */
-.ys-divider {
-  border: none;
-  border-top: 1px solid var(--ys-border);
-  margin: 0.1rem 0;
-}
-
-/* ── Section label ── */
-.ys-section-label {
-  font-size: 0.7rem;
-  font-weight: 700;
-  color: var(--ys-text-muted);
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  margin-bottom: 0.15rem;
-}
-
-/* ── Voice tab hint ── */
-.ys-voice-hint {
-  font-size: 0.75rem;
-  color: var(--ys-text-muted);
-  text-align: center;
-  padding: 0.3rem 0.5rem 0;
-  line-height: 1.5;
-}
-
-/* ── Example chips ── */
-.ys-chips-wrap { padding: 0.1rem 0 0.15rem; }
-.ys-chips-label {
-  font-size: 0.7rem;
-  color: var(--ys-text-muted);
-  font-weight: 700;
-  margin-bottom: 0.35rem;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-}
-.ys-chips-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.32rem;
-}
-.ys-chip {
-  background: var(--ys-bg-subtle);
-  border: 1px solid var(--ys-border);
-  border-radius: 20px;
-  padding: 0.22rem 0.6rem;
-  font-size: 0.76rem;
-  color: var(--ys-text);
-  cursor: pointer;
-  transition: all 0.15s;
-  font-family: system-ui, -apple-system, sans-serif;
-  white-space: nowrap;
-  line-height: 1.4;
-}
-.ys-chip:hover {
-  background: #dbeafe;
-  border-color: #93c5fd;
-  color: var(--ys-primary);
-  transform: translateY(-1px);
-  box-shadow: 0 2px 6px rgba(30,64,175,0.12);
-}
-
-/* ── Pipeline progress animation ── */
-.ys-pipeline-progress {
-  display: flex;
-  align-items: center;
-  gap: 0.18rem;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: var(--ys-radius);
-  padding: 0.5rem 0.65rem;
-  flex-wrap: wrap;
-  font-family: system-ui, sans-serif;
-}
-.ys-pp-stage {
-  background: #e2e8f0;
-  color: #64748b;
-  border-radius: 20px;
-  padding: 0.18rem 0.5rem;
-  font-size: 0.7rem;
-  font-weight: 500;
-  white-space: nowrap;
-}
-.ys-pp-arrow { color: #94a3b8; font-size: 0.72rem; }
-.ys-pp-skip {
-  background: #f1f5f9;
-  border-radius: 20px;
-  padding: 0.18rem 0.5rem;
-  font-size: 0.67rem;
-  color: #94a3b8;
-  font-style: italic;
-  white-space: nowrap;
-}
-
-/* Staggered sweep: each stage pulses in sequence */
-@keyframes ys-stage-sweep {
-  0%, 100% { background: #dbeafe; color: #1e40af; }
-  50% { background: #1d4ed8; color: #ffffff; }
-}
-.ys-pp-s1 { animation: ys-stage-sweep 1.6s ease-in-out 0.00s infinite; }
-.ys-pp-s2 { animation: ys-stage-sweep 1.6s ease-in-out 0.32s infinite; }
-.ys-pp-s3 { animation: ys-stage-sweep 1.6s ease-in-out 0.64s infinite; }
-.ys-pp-s4 { animation: ys-stage-sweep 1.6s ease-in-out 0.96s infinite; }
-.ys-pp-s5 { animation: ys-stage-sweep 1.6s ease-in-out 1.28s infinite; }
-
-/* ── Latency cards ── */
-.ys-latency-row {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.38rem;
-}
-.ys-lat-card {
-  background: #f8fafc;
-  border: 1px solid var(--ys-border);
-  border-radius: var(--ys-radius);
-  padding: 0.48rem 0.3rem;
-  text-align: center;
-  transition: border-color 0.2s;
-}
-.ys-lat-value {
-  font-size: 0.92rem;
-  font-weight: 700;
-  color: var(--ys-text);
-  white-space: nowrap;
-}
-.ys-lat-label {
-  font-size: 0.6rem;
-  color: var(--ys-text-muted);
-  margin-top: 0.1rem;
-  white-space: nowrap;
-}
-.ys-lat-total { background: #fff7ed !important; border-color: #fed7aa !important; }
-.ys-lat-total .ys-lat-value { color: #c2410c !important; }
-
-/* Color coding: green < 2s, yellow 2-5s, red > 5s */
-.ys-lat-green { background: #f0fdf4 !important; border-color: #bbf7d0 !important; }
-.ys-lat-green .ys-lat-value { color: #15803d !important; }
-.ys-lat-yellow { background: #fefce8 !important; border-color: #fde68a !important; }
-.ys-lat-yellow .ys-lat-value { color: #a16207 !important; }
-.ys-lat-red { background: #fef2f2 !important; border-color: #fecaca !important; }
-.ys-lat-red .ys-lat-value { color: #dc2626 !important; }
-
-/* ── Word highlighting ── */
-.ys-word {
-  display: inline;
-  border-radius: 3px;
-  padding: 0 2px;
-  transition: background 0.08s, color 0.08s;
-}
-.ys-highlight {
-  background: #fef08a;
-  color: #1a1a1a;
-  font-weight: 600;
-}
-
-/* ── Welcome / placeholder ── */
-.ys-welcome {
-  text-align: center;
-  padding: 3rem 1rem;
-  font-family: system-ui, -apple-system, sans-serif;
-}
-.ys-welcome-chip {
-  background: #f1f5f9;
-  border: 1px solid var(--ys-border);
-  border-radius: 20px;
-  padding: 0.3rem 0.7rem;
-  font-size: 0.78rem;
-  color: var(--ys-text-muted);
-  display: inline-block;
-}
-
-/* ── Architecture diagram ── */
-.ys-arch-flow {
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  margin-top: 0.2rem;
-}
-.ys-arch-box {
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  background: var(--ys-bg-subtle);
-  border: 1px solid var(--ys-border);
-  border-radius: var(--ys-radius);
-  padding: 0.55rem 0.7rem;
-}
-.ys-arch-icon { font-size: 1.2rem; flex-shrink: 0; }
-.ys-arch-title { font-size: 0.8rem; font-weight: 600; color: var(--ys-text); }
-.ys-arch-sub { font-size: 0.67rem; color: var(--ys-text-muted); margin-top: 0.08rem; }
-.ys-arch-connector {
-  text-align: center;
-  color: #94a3b8;
-  font-size: 0.85rem;
-  padding: 0.08rem 0;
-}
-.ys-arch-stats-row {
-  display: flex;
-  gap: 0.45rem;
-  margin-top: 0.65rem;
-  flex-wrap: wrap;
-}
-.ys-arch-stat {
-  flex: 1;
-  min-width: 60px;
-  background: #eff6ff;
-  border: 1px solid #bfdbfe;
-  border-radius: 8px;
-  padding: 0.45rem 0.3rem;
-  text-align: center;
-}
-.ys-arch-stat-val {
-  display: block;
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: var(--ys-primary);
-}
-.ys-arch-stat-lbl {
-  display: block;
-  font-size: 0.62rem;
-  color: var(--ys-text-muted);
-  margin-top: 0.08rem;
-}
-
-/* ── Mobile responsive ── */
-@media (max-width: 768px) {
-  body { overflow: auto !important; }
-  .gradio-container { padding: 0.25rem !important; }
-  .ys-left-col {
-    max-height: none !important;
-    overflow-y: visible !important;
-  }
-  .ys-latency-row { grid-template-columns: repeat(2, 1fr) !important; }
-  .ys-badge-stats { display: none !important; }
-  .ys-pipeline-progress { gap: 0.12rem !important; }
-  .ys-pp-stage, .ys-pp-skip { font-size: 0.62rem !important; padding: 0.14rem 0.38rem !important; }
-  .ys-chips-grid { gap: 0.25rem !important; }
-}
-
-@keyframes spin { to { transform: rotate(360deg); } }
+.gradio-container { max-width: 980px !important; margin: 0 auto !important; }
+.ys-header { padding: 14px 16px; border-radius: 12px; margin-bottom: 6px;
+  background: linear-gradient(90deg, #ff9933 0%, #ffffff 50%, #138808 100%); }
+.ys-title { font-size: 1.45rem; font-weight: 800; color: #1e293b; }
+.ys-title span { font-size: 0.95rem; font-weight: 600; color: #334155; margin-left: 6px; }
+.ys-sub { font-size: 0.9rem; color: #1e293b; margin-top: 2px; }
+.ys-welcome { text-align: center; padding: 1.5rem 1rem; }
+.ys-muted { color: #64748b; font-size: 0.85rem; }
+.ys-note { font-size: 0.8rem; color: #64748b; }
+@media (max-width: 640px) { .ys-title { font-size: 1.2rem; } }
 """
 
+
 # ── Helpers ───────────────────────────────────────────────────────────────────
-
-_ys_version = 0
-
-
-def _make_transcript_html(text: str) -> str:
-    """Wrap each word in a span for in-bubble highlighting during audio playback."""
-    global _ys_version
-    _ys_version += 1
-    spans = " ".join(
-        f'<span class="ys-word" data-idx="{i}">{w}</span>'
-        for i, w in enumerate(text.split())
-    )
-    return (
-        f'<div class="ys-transcript" data-ysv="{_ys_version}" '
-        f'style="line-height:1.9;">'
-        + spans
-        + "</div>"
-    )
-
-
-def _lat_cls(s: str) -> str:
-    """Return CSS class for color-coded latency card."""
-    if s == "—":
-        return ""
-    try:
-        v = float(s.rstrip("s"))
-        if v < 2:
-            return "ys-lat-green"
-        if v < 5:
-            return "ys-lat-yellow"
-        return "ys-lat-red"
-    except Exception:
-        return ""
-
-
-# ── Pipeline ──────────────────────────────────────────────────────────────────
 
 def _get_pipeline() -> YojanaPipeline:
     global _pipeline
@@ -642,218 +89,277 @@ def _get_pipeline() -> YojanaPipeline:
     return _pipeline
 
 
-def _append(history: list, user: str, assistant: str) -> list:
-    history = list(history or [])
-    history.append({"role": "user",      "content": user})
-    history.append({"role": "assistant", "content": assistant})
-    return history
+_MD_SPECIAL = re.compile(r"([\\`*_\[\]()#!|>~])")
+
+
+def _user_text(text: str) -> str:
+    """Escape user / ASR text so it renders literally (no HTML, no Markdown)."""
+    return _MD_SPECIAL.sub(r"\\\1", html.escape(text or "", quote=False))
+
+
+def _bot_text(result) -> str:
+    """Answer Markdown (from our own KB — still HTML-escaped) plus source line."""
+    body = html.escape(result.answer, quote=False)
+    srcs = [s for s in (result.sources or []) if s.get("url")]
+    if srcs and result.intent not in ("discovery",):
+        lines = []
+        for s in srcs[:3]:
+            line = A.source_line(s["url"], s.get("as_of"), result.lang)
+            if s.get("helpline"):
+                line += (" · हेल्पलाइन " if result.lang == "hi" else " · Helpline ") + s["helpline"]
+            lines.append(html.escape(line))
+        body += "\n\n<sub>📄 " + "<br>📄 ".join(lines) + "<br>⚠️ " + \
+                html.escape(A.DISCLAIMER[result.lang]) + "</sub>"
+    return body
 
 
 def _latency_html(result) -> str:
-    asr_s = f"{result.asr_latency:.2f}s" if not result.asr_skipped else "—"
-    rag_s = f"{result.rag_latency:.2f}s"
-    llm_s = f"{result.llm_latency:.2f}s"
-    tot_s = f"{result.total_latency:.2f}s"
-    return LATENCY_TEMPLATE.format(
-        asr=asr_s,   asr_cls=_lat_cls(asr_s),
-        rag=rag_s,   rag_cls=_lat_cls(rag_s),
-        llm=llm_s,   llm_cls=_lat_cls(llm_s),
-        total=tot_s, total_cls=_lat_cls(tot_s),
-    )
+    parts = []
+    if not result.asr_skipped:
+        parts.append(f"🎙️ ASR {result.asr_latency:.2f}s")
+    parts.append(f"📚 Answer {result.answer_latency * 1000:.0f}ms")
+    if result.tts_latency:
+        parts.append(f"🔊 TTS {result.tts_latency:.2f}s")
+    parts.append(f"⚡ Total {result.total_latency:.2f}s")
+    meta = f"intent: {result.intent}" + (f" · field: {result.field}" if result.field else "")
+    return f"<div class='ys-note'>{' · '.join(parts)}<br>{html.escape(meta)}</div>"
 
 
-def _show_running_text(text, history):
-    """Step 1 for text: immediately echo the user message + pipeline animation."""
-    if not text or not text.strip():
-        return history, text, RUNNING_HTML_TEXT
-    history = _append(list(history or []), text, "⏳ …")
-    return history, text, RUNNING_HTML_TEXT
+def _suggestions(items: list[str]):
+    return gr.Dataset(samples=[[s] for s in items], visible=bool(items))
 
 
-def _run_text(text, history):
-    """Step 2 for text: run pipeline and replace the placeholder."""
-    if not text or not text.strip():
-        return history, LATENCY_EMPTY, None
-    pipeline = _get_pipeline()
-    result = pipeline.run(text_input=text, speak=False)
+def _answer_turn(history, state, lang_choice, text=None, audio=None):
+    """Shared body for text and voice turns. Returns final UI values."""
     history = list(history or [])
-    html = _make_transcript_html(result.answer)
+    pipe = _get_pipeline()
+    try:
+        result = pipe.run(text_input=text, audio_path=audio, state=state,
+                          lang=_LANG_CODE.get(lang_choice, "auto"), speak=True)
+    except Exception:
+        log.exception("Turn failed")
+        if history and history[-1]["role"] == "assistant":
+            history[-1]["content"] = A.ERROR["hi"] + " / " + A.ERROR["en"]
+        return history, state, None, "", _suggestions([])
+
+    if audio is not None and history:
+        heard = result.query_clean or result.query_raw
+        history[-2]["content"] = "🎤 " + (_user_text(heard) if heard else "…")
     if history and history[-1]["role"] == "assistant":
-        history[-1]["content"] = html
-    from yojana_sahayak.tts.speaker import synthesize
-    audio_path = synthesize(result.answer)
-    return history, _latency_html(result), audio_path
-
-
-def _show_running_audio(audio, history):
-    """Step 1 for voice: immediately show pipeline animation."""
-    if audio is None:
-        return history, RUNNING_HTML
-    history = _append(list(history or []), "🎤 transcribing…", "⏳ …")
-    return history, RUNNING_HTML
-
-
-def _run_audio(audio, history):
-    """Step 2 for voice: run pipeline and replace the placeholders."""
-    if audio is None:
-        return history, LATENCY_EMPTY, None
-    pipeline = _get_pipeline()
-    result = pipeline.run(audio_path=audio, speak=False)
-
-    # Style ASR correction: show original struck-through if corrected
-    if result.query_clean != result.query_raw:
-        label = (
-            '<span style="font-size:0.78rem;color:#94a3b8;">🎤 Heard → </span>'
-            f'<span style="text-decoration:line-through;color:#94a3b8;">{result.query_raw}</span>'
-            f' <strong>{result.query_clean}</strong>'
-        )
+        history[-1]["content"] = _bot_text(result)
     else:
-        label = f"🎤 {result.query_raw}"
+        history.append({"role": "assistant", "content": _bot_text(result)})
+    return history, state, result.tts_audio, _latency_html(result), _suggestions(result.suggestions)
 
+
+# ── Event handlers ────────────────────────────────────────────────────────────
+
+def on_text(text, history, state, lang_choice):
+    text = (text or "").strip()
+    if not text:
+        yield history, state, "", gr.update(), gr.update(), gr.update()
+        return
+    history = list(history or []) + [
+        {"role": "user", "content": _user_text(text)},
+        {"role": "assistant", "content": "⏳ …"},
+    ]
+    yield history, state, "", gr.update(), gr.update(), gr.update()
+    history, state, audio, lat, sugg = _answer_turn(history, state, lang_choice, text=text)
+    yield history, state, "", audio, lat, sugg
+
+
+def on_voice(audio_path, history, state, lang_choice):
+    if not audio_path:
+        yield history, state, None, gr.update(), gr.update(), gr.update()
+        return
+    history = list(history or []) + [
+        {"role": "user", "content": "🎤 …"},
+        {"role": "assistant", "content": "⏳ …"},
+    ]
+    yield history, state, None, gr.update(), gr.update(), gr.update()
+    history, state, audio, lat, sugg = _answer_turn(history, state, lang_choice, audio=audio_path)
+    yield history, state, None, audio, lat, sugg
+
+
+def on_suggestion(sample, history, state, lang_choice):
+    text = sample[0] if isinstance(sample, (list, tuple)) else str(sample)
+    yield from on_text(text, history, state, lang_choice)
+
+
+def on_discover(audiences, age, needs, gender, history, state, lang_choice):
+    aud_codes = {code for code, (en, hi) in AUDIENCE_LABELS.items() if f"{hi} / {en}" in (audiences or [])}
+    need_codes = {code for code, (en, hi) in NEED_LABELS.items() if f"{hi} / {en}" in (needs or [])}
+    age_val = int(age) if age else None
+    g = {"महिला / Female": "female", "पुरुष / Male": "male"}.get(gender, "any")
+    if g == "female":
+        aud_codes.add("woman")
+    if age_val is not None and age_val >= 60:
+        aud_codes.add("senior")
+    profile = Profile(audiences=aud_codes, needs=need_codes, age=age_val, gender=g)
+    lang = "en" if _LANG_CODE.get(lang_choice) == "en" else "hi"
     history = list(history or [])
-    if len(history) >= 2:
-        history[-2]["content"] = label
-        history[-1]["content"] = result.answer
+    summary = ", ".join(sorted((audiences or []) + (needs or []))) or "—"
+    history.append({"role": "user", "content": "🔎 " + _user_text(
+        ("मेरी जानकारी: " if lang == "hi" else "About me: ") + summary +
+        (f" · {age_val}" if age_val else ""))})
+    if profile.is_empty():
+        msg = ("कृपया कम से कम एक विकल्प चुनें।" if lang == "hi"
+               else "Please choose at least one option.")
+        history.append({"role": "assistant", "content": msg})
+        return history, state, gr.Tabs(selected="ask"), None, _suggestions([])
+    matches = match_schemes(profile, limit=MAX_DISCOVERY_RESULTS)
+    if not matches:
+        text = speech = ("इस जानकारी से मेरी सूची में कोई योजना नहीं मिली। कुछ और विकल्प चुनें, "
+                         "या myscheme.gov.in पर खोजें।" if lang == "hi" else
+                         "No scheme in my list matches these answers. Try other options, "
+                         "or search myscheme.gov.in.")
+        sugg = []
     else:
-        history = _append(history, f"🎤 {result.query_raw}", result.answer)
+        text, speech = A.discovery_answer(matches, lang)
+        sugg = [A.suggestions_for(m.scheme, lang)[0] for m in matches[:3]]
+    history.append({"role": "assistant", "content": html.escape(text, quote=False)})
     from yojana_sahayak.tts.speaker import synthesize
-    audio_path = synthesize(result.answer)
-    html = _make_transcript_html(result.answer)
-    if len(history) >= 2:
-        history[-1]["content"] = html
-    return history, _latency_html(result), audio_path
+    audio = synthesize(speech, lang=lang)   # never stale: always this result's audio (or none)
+    return history, state, gr.Tabs(selected="ask"), audio, _suggestions(sugg)
 
 
-def clear_all():
-    _get_pipeline().reset_history()
-    return [], None, "", LATENCY_EMPTY, None
+def on_like(data: gr.LikeData, history):
+    """Store 👍/👎 with the question and answer (local file, no user identifiers)."""
+    try:
+        idx = data.index if isinstance(data.index, int) else data.index[0]
+        question = next((history[i]["content"] for i in range(idx - 1, -1, -1)
+                         if history[i]["role"] == "user"), "")
+        FEEDBACK_PATH.parent.mkdir(parents=True, exist_ok=True)
+        with open(FEEDBACK_PATH, "a", encoding="utf-8") as fh:
+            fh.write(json.dumps({"ts": int(time.time()), "liked": data.liked,
+                                 "question": question, "answer": data.value},
+                                ensure_ascii=False) + "\n")
+    except Exception:
+        log.exception("Could not record feedback")
+
+
+def on_clear(state):
+    state = ConversationState()
+    return [], state, None, "", _suggestions([])
 
 
 # ── UI ────────────────────────────────────────────────────────────────────────
 
-def launch_gradio(share: bool = True):
-    with gr.Blocks() as demo:
+def _about_html() -> str:
+    kb = load_kb()
+    retr = _get_pipeline().retriever
+    retr.build_index()
+    longtail = retr.stats.get("longtail_schemes", 0)
+    return f"""
+<div class="ys-note" style="font-size:0.9rem;line-height:1.6">
+<p><b>{len(kb.schemes)} major central schemes</b> are covered with checked facts in Hindi and
+English (knowledge base v{kb.version}, as of {A.month_label(kb.as_of, 'en')}).
+{f"{longtail} more schemes are searchable from the scraped myscheme.gov.in corpus." if longtail else ""}
+Every answer shows its official source — rules change, so please confirm before applying.</p>
+<p><b>How it works:</b> speech → offline Whisper → spelling fixes → scheme / follow-up / discovery
+routing → curated facts (no AI guessing) → offline text-to-speech.</p>
+<p><b>Privacy:</b> runs on this computer; nothing is sent to the internet. If you press 👍/👎,
+the question and answer are saved locally to improve the app.</p>
+<p><b>This is not an official government service.</b> For official help use the scheme helpline
+or your nearest Common Service Centre.</p>
+</div>"""
 
-        gr.HTML(HIGHLIGHT_SCRIPT)
-        gr.HTML(HEADER_HTML)
 
-        history_state = gr.State([])
+def build_app() -> gr.Blocks:
+    aud_choices = [f"{hi} / {en}" for code, (en, hi) in AUDIENCE_LABELS.items() if code != "urban"]
+    need_choices = [f"{hi} / {en}" for _, (en, hi) in NEED_LABELS.items()]
 
-        with gr.Row(height="calc(100vh - 115px)"):
+    with gr.Blocks(title="Yojana Sahayak · योजना सहायक") as demo:
+        state = gr.State(ConversationState())
+        gr.HTML(HEADER)
+        lang = gr.Radio(LANG_CHOICES, value="Auto", label="जवाब की भाषा / Answer language",
+                        container=False)
 
-            # ── Left panel ────────────────────────────────────────────────────
-            with gr.Column(scale=1, min_width=290, elem_classes=["ys-left-col"]):
-
-                with gr.Tabs():
-                    # ── Voice tab ─────────────────────────────────────────────
-                    with gr.Tab("🎤 Voice"):
-                        audio_input = gr.Audio(
-                            sources=["microphone"],
-                            type="filepath",
-                            label="Record your question",
-                        )
-                        gr.HTML(
-                            '<div class="ys-voice-hint">'
-                            "Speak in Hindi, English, or Hinglish<br>"
-                            "<span style='font-size:0.7rem;color:#94a3b8;'>"
-                            "Click the mic · speak · click Stop · press Ask</span>"
-                            "</div>"
-                        )
-                        voice_btn = gr.Button("🎙️ Ask", variant="primary")
-
-                    # ── Text tab ──────────────────────────────────────────────
-                    with gr.Tab("⌨️ Text"):
-                        gr.HTML(CHIPS_HTML)
-                        text_input = gr.Textbox(
-                            placeholder="PM Kisan ke liye kaun eligible hai?",
-                            lines=3,
-                            show_label=False,
-                            submit_btn=True,
-                            elem_id="ys-text-input",
-                        )
-                        text_btn = gr.Button("⌨️ Ask", variant="primary")
-
-                    # ── Info tab ──────────────────────────────────────────────
-                    with gr.Tab("🔧 Info"):
-                        gr.HTML(ARCH_HTML)
-
-                # Always-visible audio player
-                gr.HTML('<hr class="ys-divider"><div class="ys-section-label">🔊 Voice Response</div>')
-                audio_out = gr.Audio(
-                    label=None,
-                    show_label=False,
-                    type="filepath",
-                    autoplay=True,
-                    interactive=False,
-                    elem_id="ys-audio-out",
-                )
-
-                # Always-visible latency cards
-                gr.HTML('<hr class="ys-divider"><div class="ys-section-label">⏱ Pipeline Latency</div>')
-                latency_out = gr.HTML(LATENCY_EMPTY)
-
-                gr.HTML('<hr class="ys-divider">')
-                clear_btn = gr.Button("🗑 Clear conversation", variant="secondary", size="sm")
-
-            # ── Right panel: chatbot fills all height ─────────────────────────
-            with gr.Column(scale=2, min_width=460):
+        with gr.Tabs() as tabs:
+            with gr.Tab("💬 पूछें / Ask", id="ask"):
                 chatbot = gr.Chatbot(
-                    label="Conversation",
-                    height="calc(100vh - 155px)",
-                    layout="bubble",
-                    buttons=["copy"],
-                    sanitize_html=False,
-                    placeholder=CHATBOT_PLACEHOLDER,
+                    height=480, layout="bubble", buttons=["copy"],
+                    placeholder=PLACEHOLDER, label="Yojana Sahayak", show_label=False,
+                    feedback_options=("Like", "Dislike"),
                 )
+                suggestions = gr.Dataset(
+                    components=[gr.Textbox(visible=False)], samples=[[e] for e in EXAMPLES],
+                    label="सुझाव / Try asking", samples_per_page=6,
+                )
+                with gr.Row(equal_height=True):
+                    text_in = gr.Textbox(
+                        placeholder="अपना सवाल लिखें… / Type your question…",
+                        show_label=False, scale=5, autofocus=True, submit_btn="पूछें ➤",
+                    )
+                mic = gr.Audio(
+                    sources=["microphone", "upload"], type="filepath",
+                    label="🎤 बोलकर पूछें — रिकॉर्ड करें और रोकें, जवाब अपने आप आएगा / "
+                          "Tap to record, stop to get the answer",
+                )
+                audio_out = gr.Audio(label="🔊 जवाब सुनें / Listen", autoplay=True,
+                                     interactive=False, type="filepath")
+                with gr.Accordion("⏱ तकनीकी जानकारी / Technical details", open=False):
+                    latency = gr.HTML("")
+                clear = gr.Button("🗑 नई बातचीत / New conversation", size="sm", variant="secondary")
 
-        # ── Events ────────────────────────────────────────────────────────────
-        voice_btn.click(
-            _show_running_audio,
-            inputs=[audio_input, history_state],
-            outputs=[history_state, latency_out],
-        ).then(
-            lambda h: h, inputs=history_state, outputs=chatbot
-        ).then(
-            _run_audio,
-            inputs=[audio_input, history_state],
-            outputs=[history_state, latency_out, audio_out],
-        ).then(lambda h: h, inputs=history_state, outputs=chatbot)
+            with gr.Tab("🔎 योजना खोजें / Find schemes", id="find"):
+                gr.Markdown("अपने बारे में चुनें — हम आपके लिए योजनाएं ढूंढेंगे। "
+                            "*Tell us about yourself and we'll list schemes you may qualify for.*")
+                f_aud = gr.CheckboxGroup(aud_choices, label="आप कौन हैं? / Who are you?")
+                with gr.Row():
+                    f_age = gr.Number(label="उम्र / Age", precision=0, minimum=0, maximum=120)
+                    f_gender = gr.Radio(["महिला / Female", "पुरुष / Male", "बताना नहीं / Prefer not"],
+                                        label="लिंग / Gender", value="बताना नहीं / Prefer not")
+                f_need = gr.CheckboxGroup(need_choices, label="आपको क्या चाहिए? / What do you need?")
+                f_btn = gr.Button("योजनाएं दिखाएं / Show schemes", variant="primary")
 
-        def _wire_text(trigger):
-            trigger.click(
-                _show_running_text,
-                inputs=[text_input, history_state],
-                outputs=[history_state, text_input, latency_out],
-            ).then(
-                lambda h: h, inputs=history_state, outputs=chatbot
-            ).then(
-                _run_text,
-                inputs=[text_input, history_state],
-                outputs=[history_state, latency_out, audio_out],
-            ).then(lambda h: h, inputs=history_state, outputs=chatbot)
+            with gr.Tab("ℹ️ जानकारी / About", id="about"):
+                about = gr.HTML()
 
-        _wire_text(text_btn)
+        outs = [chatbot, state, text_in, audio_out, latency, suggestions]
+        text_in.submit(on_text, [text_in, chatbot, state, lang], outs)
+        voice_outs = [chatbot, state, mic, audio_out, latency, suggestions]
+        mic.stop_recording(on_voice, [mic, chatbot, state, lang], voice_outs)
+        mic.upload(on_voice, [mic, chatbot, state, lang], voice_outs)
+        suggestions.click(on_suggestion, [suggestions, chatbot, state, lang], outs)
+        f_btn.click(on_discover, [f_aud, f_age, f_need, f_gender, chatbot, state, lang],
+                    [chatbot, state, tabs, audio_out, suggestions])
+        chatbot.like(on_like, [chatbot], None)
+        clear.click(on_clear, [state], [chatbot, state, audio_out, latency, suggestions])
+        demo.load(_about_html, None, about)
+    return demo
 
-        text_input.submit(
-            _show_running_text,
-            inputs=[text_input, history_state],
-            outputs=[history_state, text_input, latency_out],
-        ).then(
-            lambda h: h, inputs=history_state, outputs=chatbot
-        ).then(
-            _run_text,
-            inputs=[text_input, history_state],
-            outputs=[history_state, latency_out, audio_out],
-        ).then(lambda h: h, inputs=history_state, outputs=chatbot)
 
-        clear_btn.click(
-            clear_all,
-            outputs=[history_state, audio_input, text_input, latency_out, audio_out],
-        ).then(lambda: [], outputs=chatbot)
+def _theme() -> gr.themes.Base:
+    """Soft theme with system fonts only — the default pulls Montserrat from Google Fonts,
+    which is a network request (and a slow, broken font) when offline."""
+    system = ["ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Noto Sans",
+              "Noto Sans Devanagari", "sans-serif"]
+    return gr.themes.Soft(primary_hue="orange", secondary_hue="green", font=system,
+                          font_mono=["ui-monospace", "SFMono-Regular", "Menlo", "monospace"])
 
-    print("\nLaunching Yojana Sahayak Demo...")
-    print("   Open in browser to test and record demo videos.\n")
-    demo.launch(share=share, css=CSS, theme=gr.themes.Soft())
+
+def launch_gradio(share: bool = False, server_name: str | None = None,
+                  server_port: int | None = None) -> None:
+    from yojana_sahayak.offline import enable_offline_if_ready
+    offline = enable_offline_if_ready()
+    logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
+    host = server_name or GRADIO_SERVER_NAME
+    port = server_port or GRADIO_SERVER_PORT
+
+    print("Starting Yojana Sahayak — loading knowledge base, search index and speech models…")
+    t = time.time()
+    status = _get_pipeline().warmup(speech=True)   # first question is fast, voice included
+    voice = "ready" if status.get("asr") else "unavailable (text only)"
+    speech = "ready" if status.get("tts") else "unavailable (no audio)"
+    print(f"  ✓ ready in {time.time() - t:.0f}s · voice input {voice} · spoken answers {speech} · "
+          f"{'offline mode' if offline else 'online (models not fully cached)'}", flush=True)
+    print(f"  → open http://{'127.0.0.1' if host == '0.0.0.0' else host}:{port}\n", flush=True)
+
+    demo = build_app()
+    demo.queue(default_concurrency_limit=2)
+    demo.launch(share=share, server_name=host, server_port=port, css=CSS, theme=_theme(),
+                quiet=True, show_error=False, footer_links=[])
 
 
 if __name__ == "__main__":

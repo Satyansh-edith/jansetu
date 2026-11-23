@@ -1,0 +1,77 @@
+{
+  "version": "2.0",
+  "sources": [
+    "data/train_clean.jsonl",
+    "data/eval_clean.jsonl"
+  ],
+  "removed": {
+    "heuristic": 29763,
+    "exact_dup": 2933,
+    "near_dup": 243,
+    "semantic_dup": 0
+  },
+  "train": {
+    "label": "train",
+    "rows": 6315,
+    "unique_conversations": 6315,
+    "duplicate_rate_pct": 0.0,
+    "languages": {
+      "en": 3711,
+      "hi": 2604
+    },
+    "fields": {
+      "description": 1402,
+      "benefits": 3616,
+      "application_process": 1087,
+      "eligibility": 159,
+      "multi_turn": 51
+    },
+    "schemes_covered": 1749,
+    "answer_len_min": 22,
+    "answer_len_median": 86,
+    "answer_len_max": 433
+  },
+  "eval": {
+    "label": "eval",
+    "rows": 703,
+    "unique_conversations": 703,
+    "duplicate_rate_pct": 0.0,
+    "languages": {
+      "hi": 290,
+      "en": 413
+    },
+    "fields": {
+      "benefits": 390,
+      "application_process": 133,
+      "description": 144,
+      "eligibility": 30,
+      "multi_turn": 6
+    },
+    "schemes_covered": 204,
+    "answer_len_min": 22,
+    "answer_len_median": 86,
+    "answer_len_max": 383
+  },
+  "contamination_before": {
+    "eval_size": 7992,
+    "train_size": 31965,
+    "exact_leak": 4904,
+    "exact_leak_pct": 61.36,
+    "near_dup_leak": 506,
+    "near_dup_leak_pct": 6.33,
+    "eval_schemes": 1930,
+    "schemes_also_in_train": 1930,
+    "scheme_leak_pct": 100.0
+  },
+  "contamination_after": {
+    "eval_size": 703,
+    "train_size": 6315,
+    "exact_leak": 0,
+    "exact_leak_pct": 0.0,
+    "near_dup_leak": 43,
+    "near_dup_leak_pct": 6.12,
+    "eval_schemes": 204,
+    "schemes_also_in_train": 0,
+    "scheme_leak_pct": 0.0
+  }
+}

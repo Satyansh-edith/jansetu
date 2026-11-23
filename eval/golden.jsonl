@@ -1,0 +1,131 @@
+{"query": "PM Kisan ke liye kaun eligible hai?", "intent": "scheme", "schemes": ["pm-kisan"], "field": "eligibility", "lang": "hi"}
+{"query": "पीएम किसान में कितना पैसा मिलता है", "intent": "scheme", "schemes": ["pm-kisan"], "field": "benefits", "lang": "hi"}
+{"query": "How do I register for PM-KISAN?", "intent": "scheme", "schemes": ["pm-kisan"], "field": "application_process", "lang": "en"}
+{"query": "What is PM Kisan Samman Nidhi?", "intent": "scheme", "schemes": ["pm-kisan"], "field": "description", "lang": "en"}
+{"query": "पीएम किसान की किस्त कब आती है", "intent": "scheme", "schemes": ["pm-kisan"], "field": "benefits", "lang": "hi"}
+{"query": "pm kisan ekyc kaise kare", "intent": "scheme", "schemes": ["pm-kisan"], "field": "application_process", "lang": "hi"}
+{"query": "Ayushman Bharat ke benefits kya hain?", "intent": "scheme", "schemes": ["pm-jay"], "field": "benefits", "lang": "hi"}
+{"query": "How do I apply for Ayushman Bharat?", "intent": "scheme", "schemes": ["pm-jay"], "field": "application_process", "lang": "en"}
+{"query": "आयुष्मान कार्ड कैसे बनवाएं", "intent": "scheme", "schemes": ["pm-jay"], "field": "application_process", "lang": "hi"}
+{"query": "आयुष्मान भारत के लिए कौन पात्र है", "intent": "scheme", "schemes": ["pm-jay"], "field": "eligibility", "lang": "hi"}
+{"query": "Is Ayushman card free for 70 year old people?", "intent": "scheme", "schemes": ["pm-jay"], "field": "eligibility", "lang": "en"}
+{"query": "ayushman card me kitne ka ilaj free hai", "intent": "scheme", "schemes": ["pm-jay"], "field": "benefits", "lang": "hi"}
+{"query": "Ujjwala Yojana mein gas connection kaise milega?", "intent": "scheme", "schemes": ["pm-ujjwala"], "field": "application_process", "lang": "hi"}
+{"query": "उज्ज्वला योजना के लिए कौन आवेदन कर सकता है", "intent": "scheme", "schemes": ["pm-ujjwala"], "field": "eligibility", "lang": "hi"}
+{"query": "What is the subsidy under Ujjwala?", "intent": "scheme", "schemes": ["pm-ujjwala"], "field": "benefits", "lang": "en"}
+{"query": "PMUY documents required", "intent": "scheme", "schemes": ["pm-ujjwala"], "field": "application_process", "lang": "en"}
+{"query": "MGNREGA job card kaise banaye", "intent": "scheme", "schemes": ["vb-g-ram-g"], "field": "application_process", "lang": "hi"}
+{"query": "मनरेगा में कितने दिन का काम मिलता है", "intent": "scheme", "schemes": ["vb-g-ram-g"], "field": "benefits", "lang": "hi"}
+{"query": "Who is eligible for MGNREGA?", "intent": "scheme", "schemes": ["vb-g-ram-g"], "field": "eligibility", "lang": "en"}
+{"query": "What is VB-G RAM G?", "intent": "scheme", "schemes": ["vb-g-ram-g"], "field": "description", "lang": "en"}
+{"query": "nrega me kitne din kaam milega", "intent": "scheme", "schemes": ["vb-g-ram-g"], "field": "benefits", "lang": "hi"}
+{"query": "PM Awas Yojana Gramin ke liye kaun apply kar sakta hai?", "intent": "scheme", "schemes": ["pmay-g"], "field": "eligibility", "lang": "hi"}
+{"query": "गांव में पीएम आवास योजना में कितना पैसा मिलता है", "intent": "scheme", "schemes": ["pmay-g"], "field": "benefits", "lang": "hi"}
+{"query": "PMAY urban eligibility income limit", "intent": "scheme", "schemes": ["pmay-u"], "field": "eligibility", "lang": "en"}
+{"query": "shahar me pm awas yojana ke liye apply kaise kare", "intent": "scheme", "schemes": ["pmay-u"], "field": "application_process", "lang": "hi"}
+{"query": "Mudra loan ke liye kya documents chahiye?", "intent": "scheme", "schemes": ["pm-mudra"], "field": "application_process", "lang": "hi"}
+{"query": "मुद्रा लोन कितना मिलता है", "intent": "scheme", "schemes": ["pm-mudra"], "field": "benefits", "lang": "hi"}
+{"query": "Who can get a Mudra loan?", "intent": "scheme", "schemes": ["pm-mudra"], "field": "eligibility", "lang": "en"}
+{"query": "What is Tarun Plus in Mudra?", "intent": "scheme", "schemes": ["pm-mudra"], "lang": "en"}
+{"query": "Kisan credit card kaise banega", "intent": "scheme", "schemes": ["kcc"], "field": "application_process", "lang": "hi"}
+{"query": "KCC interest rate kitna hai", "intent": "scheme", "schemes": ["kcc"], "field": "benefits", "lang": "hi"}
+{"query": "किसान क्रेडिट कार्ड के लिए कौन पात्र है", "intent": "scheme", "schemes": ["kcc"], "field": "eligibility", "lang": "hi"}
+{"query": "Sukanya Samriddhi Yojana kya hai?", "intent": "scheme", "schemes": ["sukanya"], "field": "description", "lang": "hi"}
+{"query": "सुकन्या समृद्धि में कितना पैसा जमा कर सकते हैं", "intent": "scheme", "schemes": ["sukanya"], "field": "benefits", "lang": "hi"}
+{"query": "Sukanya account kahan khulega", "intent": "scheme", "schemes": ["sukanya"], "field": "application_process", "lang": "hi"}
+{"query": "Atal Pension Yojana mein kitni pension milegi", "intent": "scheme", "schemes": ["apy"], "field": "benefits", "lang": "hi"}
+{"query": "अटल पेंशन योजना की उम्र सीमा क्या है", "intent": "scheme", "schemes": ["apy"], "field": "eligibility", "lang": "hi"}
+{"query": "Can an income tax payer join Atal Pension Yojana?", "intent": "scheme", "schemes": ["apy"], "field": "eligibility", "lang": "en"}
+{"query": "PMJJBY premium kitna hai", "intent": "scheme", "schemes": ["pmjjby"], "field": "benefits", "lang": "hi"}
+{"query": "Jeevan Jyoti Bima ke liye age limit", "intent": "scheme", "schemes": ["pmjjby"], "field": "eligibility", "lang": "hi"}
+{"query": "PMSBY accident insurance benefits", "intent": "scheme", "schemes": ["pmsby"], "field": "benefits", "lang": "en"}
+{"query": "सुरक्षा बीमा योजना में कैसे जुड़ें", "intent": "scheme", "schemes": ["pmsby"], "field": "application_process", "lang": "hi"}
+{"query": "Jan Dhan account kaise khole", "intent": "scheme", "schemes": ["pmjdy"], "field": "application_process", "lang": "hi"}
+{"query": "Jan Dhan khate ke fayde", "intent": "scheme", "schemes": ["pmjdy"], "field": "benefits", "lang": "hi"}
+{"query": "वृद्धावस्था पेंशन के लिए आवेदन कैसे करें", "intent": "scheme", "schemes": ["old-age-pension"], "field": "application_process", "lang": "hi"}
+{"query": "old age pension eligibility", "intent": "scheme", "schemes": ["old-age-pension"], "field": "eligibility", "lang": "en"}
+{"query": "vidhwa pension kaise milegi", "intent": "scheme", "schemes": ["widow-pension"], "field": "application_process", "lang": "hi"}
+{"query": "विधवा पेंशन के लिए कौन पात्र है", "intent": "scheme", "schemes": ["widow-pension"], "field": "eligibility", "lang": "hi"}
+{"query": "divyang pension ke liye documents", "intent": "scheme", "schemes": ["disability-pension"], "field": "application_process", "lang": "hi"}
+{"query": "Matru Vandana Yojana mein kitna paisa milta hai", "intent": "scheme", "schemes": ["pmmvy"], "field": "benefits", "lang": "hi"}
+{"query": "मातृ वंदना योजना में पंजीकरण कैसे करें", "intent": "scheme", "schemes": ["pmmvy"], "field": "application_process", "lang": "hi"}
+{"query": "PM Vishwakarma benefits", "intent": "scheme", "schemes": ["pm-vishwakarma"], "field": "benefits", "lang": "en"}
+{"query": "विश्वकर्मा योजना के लिए कौन पात्र है", "intent": "scheme", "schemes": ["pm-vishwakarma"], "field": "eligibility", "lang": "hi"}
+{"query": "fasal bima ka premium kitna hai", "intent": "scheme", "schemes": ["pmfby"], "field": "benefits", "lang": "hi"}
+{"query": "How to claim crop insurance under PMFBY?", "intent": "scheme", "schemes": ["pmfby"], "field": "application_process", "lang": "en"}
+{"query": "PM SVANidhi loan amount", "intent": "scheme", "schemes": ["pm-svanidhi"], "field": "benefits", "lang": "en"}
+{"query": "स्वनिधि लोन के लिए आवेदन कैसे करें", "intent": "scheme", "schemes": ["pm-svanidhi"], "field": "application_process", "lang": "hi"}
+{"query": "post matric scholarship income limit", "intent": "scheme", "schemes": ["post-matric-sc"], "field": "eligibility", "lang": "en"}
+{"query": "राशन कार्ड कैसे बनवाएं", "intent": "scheme", "schemes": ["nfsa-ration"], "field": "application_process", "lang": "hi"}
+{"query": "free ration kitna milta hai", "intent": "scheme", "schemes": ["nfsa-ration"], "field": "benefits", "lang": "hi"}
+{"query": "PM Surya Ghar subsidy kitni hai", "intent": "scheme", "schemes": ["pm-surya-ghar"], "field": "benefits", "lang": "hi"}
+{"query": "rooftop solar yojana ke liye apply kaise kare", "intent": "scheme", "schemes": ["pm-surya-ghar"], "field": "application_process", "lang": "hi"}
+{"query": "Stand Up India loan eligibility", "intent": "scheme", "schemes": ["stand-up-india"], "field": "eligibility", "lang": "en"}
+{"query": "PMKVY training kaise milegi", "intent": "scheme", "schemes": ["pmkvy"], "field": "application_process", "lang": "hi"}
+{"query": "कौशल विकास योजना क्या है", "intent": "scheme", "schemes": ["pmkvy"], "field": "description", "lang": "hi"}
+{"query": "पी-एम किसान के लिए कौन इलेजवल हैं?", "intent": "scheme", "schemes": ["pm-kisan"], "field": "eligibility", "lang": "hi", "note": "ASR error"}
+{"query": "आइसमान भारत में कितना पैसा मिलता है?", "intent": "scheme", "schemes": ["pm-jay"], "field": "benefits", "lang": "hi", "note": "ASR error"}
+{"query": "पी-म आवास योजना के लिए अपलाई कैसे करें", "schemes": ["pmay-g"], "field": "application_process", "lang": "hi", "note": "ASR; generic PM Awas → both variants"}
+{"query": "उज्जुला योजना में गैस कनेक्शन कैसे मिलेगा", "intent": "scheme", "schemes": ["pm-ujjwala"], "field": "application_process", "lang": "hi", "note": "ASR error"}
+{"query": "मुद्रा लोन के लिए क्या डॉक्यूमेंट्स चाहिए", "intent": "scheme", "schemes": ["pm-mudra"], "field": "application_process", "lang": "hi"}
+{"query": "Hello, PM Kisan ka paisa kab aayega?", "intent": "scheme", "schemes": ["pm-kisan"], "field": "benefits", "lang": "hi"}
+{"query": "help me apply for PM Awas", "schemes": ["pmay-g"], "field": "application_process", "lang": "en", "note": "both PMAY variants"}
+{"query": "namaste, ujjwala ke liye kaun eligible hai", "intent": "scheme", "schemes": ["pm-ujjwala"], "field": "eligibility", "lang": "hi"}
+{"query": "नमस्ते, आयुष्मान कार्ड कैसे बनेगा", "intent": "scheme", "schemes": ["pm-jay"], "field": "application_process", "lang": "hi"}
+{"query": "hello", "intent": "greeting"}
+{"query": "Hi there", "intent": "greeting"}
+{"query": "namaste", "intent": "greeting"}
+{"query": "नमस्ते जी", "intent": "greeting"}
+{"query": "what can you do?", "intent": "greeting"}
+{"query": "aap kaun ho", "intent": "greeting"}
+{"query": "good morning", "intent": "greeting"}
+{"query": "thanks!", "intent": "thanks"}
+{"query": "dhanyavaad", "intent": "thanks"}
+{"query": "धन्यवाद", "intent": "thanks"}
+{"query": "thank you so much", "intent": "thanks"}
+{"query": "PM Kisan aur Ayushman me kya fark hai", "intent": "compare", "schemes": ["pm-kisan", "pm-jay"], "lang": "hi"}
+{"query": "Compare PMJJBY and PMSBY", "intent": "compare", "schemes": ["pmjjby", "pmsby"], "lang": "en"}
+{"query": "Mudra aur Stand Up India loan me kya antar hai", "intent": "compare", "schemes": ["pm-mudra", "stand-up-india"], "lang": "hi"}
+{"query": "aur iske liye documents kya chahiye?", "intent": "followup", "schemes": ["pm-kisan"], "field": "application_process", "lang": "hi", "context": ["PM Kisan ke liye kaun eligible hai?"]}
+{"query": "kitna milega?", "intent": "followup", "schemes": ["pm-mudra"], "field": "benefits", "lang": "hi", "context": ["Mudra loan kya hai?"]}
+{"query": "what about its benefits?", "intent": "followup", "schemes": ["pm-jay"], "field": "benefits", "lang": "en", "context": ["Who is eligible for Ayushman Bharat?"]}
+{"query": "इसके लिए आवेदन कैसे करें?", "intent": "followup", "schemes": ["pm-ujjwala"], "field": "application_process", "lang": "hi", "context": ["उज्ज्वला योजना क्या है?"]}
+{"query": "documents?", "intent": "followup", "schemes": ["sukanya"], "field": "application_process", "lang": "en", "context": ["What is Sukanya Samriddhi Yojana?"]}
+{"query": "aur Ayushman ka?", "intent": "scheme", "schemes": ["pm-jay"], "lang": "hi", "context": ["PM Kisan ke liye kaun eligible hai?"], "note": "new scheme named — not a follow-up"}
+{"query": "मैं एक विधवा महिला हूं, मेरे लिए कौन सी योजना है", "intent": "discovery", "schemes": ["widow-pension"], "lang": "hi"}
+{"query": "mujhe ghar banane ke liye paisa chahiye", "intent": "discovery", "schemes": ["pmay-g"], "lang": "hi"}
+{"query": "I am a farmer, which schemes can I get?", "intent": "discovery", "schemes": ["pm-kisan"], "lang": "en"}
+{"query": "main kisan hoon mujhe loan chahiye", "intent": "discovery", "schemes": ["kcc"], "lang": "hi"}
+{"query": "मेरी उम्र 65 साल है, कौन सी पेंशन मिलेगी", "intent": "discovery", "schemes": ["old-age-pension"], "lang": "hi"}
+{"query": "schemes for my daughter", "intent": "discovery", "schemes": ["sukanya"], "lang": "en"}
+{"query": "main garbhvati hoon, koi sarkari madad", "intent": "discovery", "schemes": ["pmmvy"], "lang": "hi"}
+{"query": "I sell vegetables on a thela, can I get a loan?", "intent": "discovery", "schemes": ["pm-svanidhi"], "lang": "en"}
+{"query": "मैं दर्ज़ी हूं, क्या कोई योजना है", "intent": "discovery", "schemes": ["pm-vishwakarma"], "lang": "hi"}
+{"query": "ilaj ke liye sarkari madad", "intent": "discovery", "schemes": ["pm-jay"], "lang": "hi"}
+{"query": "gas cylinder ke liye yojana", "intent": "discovery", "schemes": ["pm-ujjwala"], "lang": "hi"}
+{"query": "I want to start a small business, need a loan", "intent": "discovery", "schemes": ["pm-mudra"], "lang": "en"}
+{"query": "fishermen ke liye koi yojana", "intent": "discovery", "schemes": ["kcc"], "lang": "hi"}
+{"query": "schemes for disabled persons", "intent": "discovery", "schemes": ["disability-pension"], "lang": "en"}
+{"query": "free bijli ke liye yojana", "intent": "discovery", "schemes": ["pm-surya-ghar"], "lang": "hi"}
+{"query": "berozgar yuva ke liye training", "intent": "discovery", "schemes": ["pmkvy"], "lang": "hi"}
+{"query": "mere paas bank khata nahi hai", "intent": "discovery", "schemes": ["pmjdy"], "lang": "hi"}
+{"query": "scheme for old people health treatment", "intent": "discovery", "schemes": ["pm-jay"], "lang": "en"}
+{"query": "₹6000 per year farmers scheme", "schemes": ["pm-kisan"], "lang": "en", "note": "semantic"}
+{"query": "5 lakh health insurance card", "schemes": ["pm-jay"], "lang": "en", "note": "semantic"}
+{"query": "100 days rural employment guarantee", "schemes": ["vb-g-ram-g"], "lang": "en", "note": "semantic"}
+{"query": "girl child savings account scheme", "schemes": ["sukanya"], "lang": "en", "note": "semantic or discovery"}
+{"query": "₹436 life insurance policy", "schemes": ["pmjjby"], "lang": "en", "note": "semantic"}
+{"query": "yojana batao", "intent": "clarify"}
+{"query": "koi scheme hai kya", "intent": "clarify"}
+{"query": "sarkari yojana ke baare mein jankari", "intent": "clarify"}
+{"query": "मुझे योजना के बारे में बताओ", "intent": "clarify"}
+{"query": "What is the capital of France?", "intent": "out_of_domain"}
+{"query": "aaj mausam kaisa hai", "intent": "out_of_domain"}
+{"query": "cricket score batao", "intent": "out_of_domain"}
+{"query": "who won the election", "intent": "out_of_domain"}
+{"query": "recipe for paneer butter masala", "intent": "out_of_domain"}
+{"query": "2 + 2 kitna hota hai", "intent": "out_of_domain"}
+{"query": "tell me a joke", "intent": "out_of_domain"}
+{"query": "मुझे गाना सुनाओ", "intent": "out_of_domain"}
+{"query": "What are the benefits of PM-KISAN?", "intent": "scheme", "schemes": ["pm-kisan"], "field": "benefits", "lang": "en"}
+{"query": "पीएम-किसान में क्या मिलता है?", "intent": "scheme", "schemes": ["pm-kisan"], "field": "benefits", "lang": "hi"}

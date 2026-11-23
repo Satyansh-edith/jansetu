@@ -1,0 +1,13 @@
+.git
+.v2env
+.venv
+venv
+mlx-yojana
+notebooks
+data/*.jsonl
+data/curated
+data/.index_cache
+data/feedback
+**/__pycache__
+.pytest_cache
+.claude

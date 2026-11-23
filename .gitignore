@@ -2,6 +2,7 @@ __pycache__/
 *.pyc
 *.pyo
 .pytest_cache/
+.ruff_cache/
 *.egg-info/
 dist/
 build/
@@ -16,8 +17,6 @@ data/eval.jsonl
 data/eval_clean.jsonl
 data/eval_v2.jsonl
 
-# Keep core schemes (small, curated)
-!data/core_schemes.jsonl
 !data/asr_benchmark.json
 
 # Audio recordings
@@ -47,3 +46,8 @@ Thumbs.db
 venv/
 .v2env/
 .gradio/
+
+# Generated at runtime
+data/.index_cache/
+data/feedback/
+eval/*_report.json

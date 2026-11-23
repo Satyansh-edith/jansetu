@@ -7,9 +7,7 @@ Covers: description, eligibility, benefits, application_process, multi_turn.
 
 import json
 import re
-import random
 from pathlib import Path
-from typing import Optional
 
 SYSTEM_PROMPT = (
     "You are Yojana Sahayak, a helpful assistant that provides accurate information "
@@ -26,7 +24,7 @@ EN_TEMPLATES = {
     "eligibility": [
         ("Who is eligible for {name}?", "To be eligible for {name}: {eligibility}"),
         ("What are the eligibility criteria for {name}?", "Eligibility for {name}: {eligibility}"),
-        ("Can a farmer apply for {name}? What are the conditions?",
+        ("Who can apply for {name}? What are the conditions?",
          "Here are the eligibility conditions for {name}: {eligibility}"),
     ],
     "benefits": [
@@ -69,28 +67,34 @@ HI_TEMPLATES = {
     ],
 }
 
-# Noise markers from web-scraping artifacts
+# Navigation junk from the scraped pages. Each pattern removes only the junk
+# phrase itself (the old "\\s{3,}.*" + DOTALL deleted everything after any
+# run of three spaces).
 JUNK_PATTERNS = [
-    r"Are you sure you want to sign out\?.*",
-    r"CancelSign\s*Out.*",
-    r"Eng\s*English/.*",
-    r"Sign\s*Out.*",
-    r"\s{3,}.*",
+    r"Are you sure you want to sign out\??",
+    r"CancelSign\s*Out",
+    r"Eng\s*English/\S*",
+    r"Sign\s*Out",
+    r"Check Eligibility",
+    r"Apply Now",
 ]
 
 
 def clean_text(text: str) -> str:
-    """Strip UI navigation junk from scraped text."""
+    """Strip UI navigation junk and collapse whitespace."""
     if not text:
         return text
+    from yojana_sahayak.quality import fix_mojibake
+    text = fix_mojibake(text)
     for pattern in JUNK_PATTERNS:
-        text = re.sub(pattern, "", text, flags=re.DOTALL)
-    return text.strip()
+        text = re.sub(pattern, " ", text)
+    return re.sub(r"\s+", " ", text).strip()
 
 
 def generate_pairs(scheme: dict) -> list[dict]:
     """Generate all QA pairs (EN + HI + multi-turn) for a single scheme."""
     pairs = []
+    scheme = {k: clean_text(v) if isinstance(v, str) else v for k, v in scheme.items()}
     name = scheme.get("name", "this scheme")
 
     def fmt(tpl: str) -> str:
@@ -99,8 +103,7 @@ def generate_pairs(scheme: dict) -> list[dict]:
             description=scheme.get("description", ""),
             eligibility=scheme.get("eligibility", ""),
             benefits=scheme.get("benefits", ""),
-            application_process=scheme.get("application_process",
-                                           "Please visit the official portal."),
+            application_process=scheme.get("application_process", ""),
         )
 
     def make(user: str, assistant: str, lang: str, field: str) -> dict:
@@ -113,10 +116,10 @@ def generate_pairs(scheme: dict) -> list[dict]:
             ],
         }
 
-    for templates, lang in [(EN_TEMPLATES, "en"), (HI_TEMPLATES, "hi")]:
+    for templates, lang in [(EN_TEMPLATES, "en"), (HI_TEMPLATES, "hinglish")]:
         for field, tmpls in templates.items():
-            if not scheme.get(field):
-                continue
+            if not scheme.get(field) or len(scheme[field]) < 30:
+                continue  # never emit a template around an empty field (stub answers)
             for q_tpl, a_tpl in tmpls:
                 pairs.append(make(fmt(q_tpl), fmt(a_tpl), lang, field))
 
@@ -127,7 +130,7 @@ def generate_pairs(scheme: dict) -> list[dict]:
              f"Eligibility for {name}: {scheme['eligibility']}",
              "What benefits will I get if I qualify?",
              f"If eligible, you will receive: {scheme['benefits']}"),
-            ("hi", f"Kya main {name} ke liye eligible hoon?",
+            ("hinglish", f"Kya main {name} ke liye eligible hoon?",
              f"{name} ki eligibility: {scheme['eligibility']}",
              "Agar eligible hoon toh kya milega?",
              f"Aapko milega: {scheme['benefits']}"),
@@ -153,9 +156,12 @@ def build_dataset(schemes: list[dict], output_dir: str = "./data",
     for scheme in schemes:
         all_pairs.extend(generate_pairs(scheme))
 
-    random.seed(seed)
-    random.shuffle(all_pairs)
-    split = int(len(all_pairs) * 0.8)
+    # Scheme-level split: no scheme in both train and eval (a random row split
+    # leaked 100% of eval schemes into train in v1 — see data/curated/DATASET_CARD.md).
+    from yojana_sahayak.data_pipeline.curate import scheme_level_split
+    train_rows, eval_rows = scheme_level_split(all_pairs, eval_frac=0.2, seed=seed)
+    all_pairs = train_rows + eval_rows
+    split = len(train_rows)
 
     out = Path(output_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -170,3 +176,18 @@ def build_dataset(schemes: list[dict], output_dir: str = "./data",
 
     print(f"Dataset: {len(all_pairs)} total | {split} train | {len(all_pairs)-split} eval")
     return train_path, eval_path
+
+
+def main() -> None:
+    import argparse
+    ap = argparse.ArgumentParser(description="Generate bilingual QA pairs from extracted schemes.")
+    ap.add_argument("--input", default="data/schemes_raw.json", help="output of extract.py")
+    ap.add_argument("--out", default="data/generated")
+    ap.add_argument("--seed", type=int, default=42)
+    args = ap.parse_args()
+    schemes = json.loads(Path(args.input).read_text(encoding="utf-8"))
+    build_dataset(schemes, args.out, args.seed)
+
+
+if __name__ == "__main__":
+    main()

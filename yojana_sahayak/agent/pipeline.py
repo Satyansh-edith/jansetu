@@ -1,43 +1,54 @@
 """
-End-to-end pipeline orchestrator.
+End-to-end pipeline:  voice/text → ASR → rewrite → route/answer → TTS.
 
-    Voice/Text → ASR → Query Rewrite → RAG → LLM → TTS → Voice/Text
-
-Tracks latency at each stage for benchmarking.
+The pipeline object holds only shared, stateless resources (models, index).
+Conversation memory lives in a ``ConversationState`` that the caller owns —
+one per browser session or CLI loop — so users never see each other's context.
 """
 
+from __future__ import annotations
+
+import logging
 import time
-from typing import Optional
-from dataclasses import dataclass, field
+from dataclasses import dataclass
+from dataclasses import field as dc_field
+
+from yojana_sahayak.agent import answer as A
+from yojana_sahayak.agent.responder import (
+    COMPARE, EMPTY, FOLLOWUP, SCHEME, ConversationState, Response, respond,
+)
+from yojana_sahayak.text import answer_language, detect_language
+
+log = logging.getLogger(__name__)
+
+MAX_QUERY_CHARS = 500   # questions are short; cap pasted essays
 
 
 @dataclass
 class PipelineResult:
-    """Result from a single pipeline invocation with full tracing."""
     query_raw: str = ""
     query_clean: str = ""
-    context: str = ""
-    answer: str = ""
-    tts_audio: str = ""
+    asr_language: str = ""
+    answer: str = ""            # display text (Markdown)
+    speech: str = ""            # what TTS reads
+    lang: str = "hi"
+    intent: str = ""
+    schemes: list = dc_field(default_factory=list)
+    field: str = ""
+    sources: list = dc_field(default_factory=list)
+    suggestions: list = dc_field(default_factory=list)
+    tts_audio: str | None = None
+    error: str = ""
     asr_latency: float = 0.0
-    rag_latency: float = 0.0
-    llm_latency: float = 0.0
+    answer_latency: float = 0.0
     tts_latency: float = 0.0
     total_latency: float = 0.0
     asr_skipped: bool = False
 
 
 class YojanaPipeline:
-    """
-    Full voice AI pipeline for Indian government scheme queries.
-
-    Supports text-only mode (skip ASR/TTS) for testing and
-    voice mode for production deployment.
-    """
-
-    def __init__(self):
-        self._retriever = None
-        self._history: list[dict] = []
+    def __init__(self, retriever=None):
+        self._retriever = retriever
 
     @property
     def retriever(self):
@@ -46,79 +57,104 @@ class YojanaPipeline:
             self._retriever = SchemeRetriever()
         return self._retriever
 
-    def run(self, audio_path: str = None, text_input: str = None,
-            speak: bool = True) -> PipelineResult:
+    def warmup(self, speech: bool = False) -> dict:
+        """Load everything up front so the first user question is fast.
+
+        Returns which parts are ready, e.g. {"index": True, "asr": True, "tts": True}.
         """
-        Run the full pipeline.
+        status = {"index": False, "asr": None, "tts": None}
+        self.retriever.build_index()
+        self.retriever.retrieve("PM Kisan", top_k=1)
+        status["index"] = True
+        if speech:
+            import os
+            import tempfile
+
+            import numpy as np
+            import soundfile as sf
+            try:
+                from yojana_sahayak.asr.whisper import transcribe
+                with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
+                    sf.write(tmp.name, np.zeros(16000, dtype="float32"), 16000)
+                try:
+                    transcribe(tmp.name, language="hi", check_speech=False)  # loads the model
+                finally:
+                    os.unlink(tmp.name)
+                status["asr"] = True
+            except Exception as exc:
+                log.warning("ASR warm-up failed: %s", exc)
+                status["asr"] = False
+            from yojana_sahayak.tts.speaker import synthesize
+            status["tts"] = synthesize("नमस्ते", lang="hi") is not None
+        return status
+
+    def run(self, audio_path: str | None = None, text_input: str | None = None,
+            state: ConversationState | None = None, lang: str = "auto",
+            speak: bool = False) -> PipelineResult:
+        """
+        Answer one user turn.
 
         Args:
-            audio_path: Path to audio file (voice mode).
-            text_input: Text query (text mode, skips ASR).
-            speak: Whether to synthesize and play TTS output.
-
-        Returns:
-            PipelineResult with all outputs and latencies.
+            audio_path: recorded question (voice mode).
+            text_input: typed question (text mode; takes precedence over audio).
+            state: the caller's conversation state (updated in place).
+            lang: answer language — "auto", "hi" or "en".
+            speak: synthesize the answer to ``result.tts_audio``.
         """
         result = PipelineResult()
-        total_start = time.time()
+        t0 = time.time()
 
-        # Step 1: ASR
-        if text_input:
-            result.query_raw = text_input
+        if text_input is not None and text_input.strip():
+            result.query_raw = text_input.strip()[:MAX_QUERY_CHARS]
             result.asr_skipped = True
-        else:
+        elif audio_path:
             from yojana_sahayak.asr.whisper import transcribe
-            print("\n[1/4] ASR — Whisper transcription...")
             t = time.time()
-            asr_out = transcribe(audio_path)
+            try:
+                asr = transcribe(audio_path)
+                result.query_raw, result.asr_language = asr["text"], asr["language"]
+            except Exception as exc:
+                log.exception("ASR failed")
+                result.error = f"asr: {exc}"
             result.asr_latency = time.time() - t
-            result.query_raw = asr_out["text"]
-            print(f"  Transcript: {result.query_raw}")
+            if not result.query_raw:
+                out_lang = lang if lang in ("hi", "en") else "hi"
+                result.lang, result.intent = out_lang, EMPTY
+                result.answer = result.speech = A.NO_SPEECH[out_lang]
+                result.total_latency = round(time.time() - t0, 3)
+                return result
+        else:
+            out_lang = lang if lang in ("hi", "en") else "hi"
+            result.lang, result.intent = out_lang, EMPTY
+            result.answer = result.speech = A.EMPTY[out_lang]
+            return result
 
-        # Step 2: Query rewrite
-        from yojana_sahayak.asr.whisper import rewrite_query
-        print("\n[2/4] Query rewrite...")
+        from yojana_sahayak.asr.rewrite import rewrite_query
         result.query_clean = rewrite_query(result.query_raw)
-        if result.query_clean != result.query_raw:
-            print(f"  Corrected: {result.query_clean}")
 
-        # Step 3: RAG + LLM
-        print("\n[3/4] RAG retrieval + LLM generation...")
         t = time.time()
-        result.context = self.retriever.retrieve_context(result.query_clean)
-        result.rag_latency = time.time() - t
+        try:
+            resp: Response = respond(result.query_clean, self.retriever, state, lang)
+        except Exception as exc:
+            log.exception("Answering failed")
+            out_lang = answer_language(detect_language(result.query_clean), lang)
+            resp = Response("error", out_lang, A.ERROR[out_lang], A.ERROR[out_lang])
+            result.error = f"answer: {exc}"
+        result.answer_latency = time.time() - t
 
-        from yojana_sahayak.llm.generator import generate
-        t = time.time()
-        result.answer = generate(
-            result.query_clean,
-            context=result.context,
-            history=self._history,
-        )
-        result.llm_latency = time.time() - t
-        print(f"  Answer: {result.answer[:200]}{'...' if len(result.answer) > 200 else ''}")
+        result.answer, result.speech, result.lang = resp.display, resp.speech, resp.lang
+        result.intent, result.schemes, result.field = resp.intent, resp.schemes, resp.field
+        result.sources, result.suggestions = resp.sources, resp.suggestions
 
-        # Step 4: TTS
+        if state is not None:
+            keep = resp.schemes if resp.intent in (SCHEME, COMPARE, FOLLOWUP) else []
+            state.remember(result.query_clean, resp.speech, keep, resp.field)
+
         if speak:
-            from yojana_sahayak.tts.speaker import synthesize, play
-            print("\n[4/4] TTS — generating speech...")
+            from yojana_sahayak.tts.speaker import synthesize
             t = time.time()
-            result.tts_audio = synthesize(result.answer)
+            result.tts_audio = synthesize(result.speech, lang=result.lang)
             result.tts_latency = time.time() - t
-            play(result.tts_audio)
 
-        result.total_latency = round(time.time() - total_start, 3)
-        print(f"\n  Total latency: {result.total_latency}s")
-
-        # Update conversation history
-        self._history.append({
-            "user": result.query_clean,
-            "assistant": result.answer,
-        })
-        if len(self._history) > 5:
-            self._history = self._history[-5:]
-
+        result.total_latency = round(time.time() - t0, 3)
         return result
-
-    def reset_history(self):
-        self._history.clear()

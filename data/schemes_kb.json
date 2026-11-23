@@ -1,0 +1,1421 @@
+{
+  "version": "2026.11.2",
+  "as_of": "2026-11",
+  "note": "Hand-curated facts for major central schemes, web-checked on 2026-11-23 against PIB releases, official portals and news reports. Rules and amounts change: every answer shows its source so users can confirm on the official site. 'review' lists facts that changed recently or are pending.",
+  "schemes": [
+    {
+      "id": "pm-kisan",
+      "requires": [
+        "farmer"
+      ],
+      "name": {
+        "en": "PM-KISAN (Pradhan Mantri Kisan Samman Nidhi)",
+        "hi": "पीएम-किसान (प्रधानमंत्री किसान सम्मान निधि)"
+      },
+      "aliases": [
+        "pm kisan",
+        "pmkisan",
+        "pm-kisan",
+        "kisan samman nidhi",
+        "pradhan mantri kisan samman nidhi",
+        "kisan nidhi",
+        "पीएम किसान",
+        "पीएमकिसान",
+        "किसान सम्मान निधि",
+        "प्रधानमंत्री किसान",
+        "प्रधान मंत्री किसान"
+      ],
+      "audience": [
+        "farmer"
+      ],
+      "needs": [
+        "income"
+      ],
+      "min_age": 18,
+      "max_age": null,
+      "gender": "any",
+      "source_url": "https://pmkisan.gov.in",
+      "helpline": "155261",
+      "summary": {
+        "en": "₹6,000 a year in three instalments for landholding farmer families.",
+        "hi": "ज़मीन वाले किसान परिवारों को हर साल ₹6,000, तीन किस्तों में।"
+      },
+      "fields": {
+        "description": {
+          "en": "PM-KISAN is a central government scheme that gives income support to landholding farmer families, paid directly into their bank account.",
+          "hi": "पीएम-किसान केंद्र सरकार की योजना है, जिसमें ज़मीन वाले किसान परिवारों को सीधे बैंक खाते में आर्थिक सहायता दी जाती है।"
+        },
+        "eligibility": {
+          "en": "All landholding farmer families (husband, wife and minor children) with cultivable land in their name are eligible. Income-tax payers, serving or retired government employees (except Group D or multi-tasking staff), pensioners getting ₹10,000 or more per month, MPs, MLAs, holders of constitutional posts, and professionals such as doctors, engineers, lawyers and chartered accountants are not eligible.",
+          "hi": "जिन किसान परिवारों (पति, पत्नी और नाबालिग बच्चे) के नाम पर खेती योग्य ज़मीन है, वे पात्र हैं। आयकर देने वाले, सरकारी नौकरी वाले या रिटायर्ड कर्मचारी (ग्रुप डी को छोड़कर), ₹10,000 या उससे ज़्यादा मासिक पेंशन पाने वाले, सांसद, विधायक, संवैधानिक पदों वाले लोग और डॉक्टर, इंजीनियर, वकील, सीए जैसे पेशेवर पात्र नहीं हैं।"
+        },
+        "benefits": {
+          "en": "Eligible farmer families get ₹6,000 per year in three instalments of ₹2,000, sent every four months by Direct Benefit Transfer to their Aadhaar-linked bank account.",
+          "hi": "पात्र किसान परिवारों को हर साल ₹6,000 मिलते हैं, जो ₹2,000 की तीन किस्तों में हर चार महीने पर सीधे आधार से जुड़े बैंक खाते में आते हैं।"
+        },
+        "application_process": {
+          "en": "Register on the PM-KISAN portal under New Farmer Registration, through the PM-KISAN app, or at a Common Service Centre. Keep your Aadhaar, land records and an Aadhaar-linked bank account ready. e-KYC is compulsory, otherwise instalments stop. Helpline: 155261.",
+          "hi": "पीएम-किसान पोर्टल पर 'न्यू फार्मर रजिस्ट्रेशन', पीएम-किसान ऐप या नज़दीकी कॉमन सर्विस सेंटर से पंजीकरण करें। आधार, ज़मीन के कागज़ और आधार से जुड़ा बैंक खाता तैयार रखें। ई-केवाईसी ज़रूरी है, इसके बिना किस्त रुक जाती है। हेल्पलाइन: 155261।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "pm-jay",
+      "name": {
+        "en": "Ayushman Bharat PM-JAY",
+        "hi": "आयुष्मान भारत पीएम-जेएवाई"
+      },
+      "aliases": [
+        "ayushman",
+        "ayushman bharat",
+        "ayushman card",
+        "pmjay",
+        "pm jay",
+        "pm-jay",
+        "jan arogya",
+        "vay vandana",
+        "ayushman vay vandana",
+        "golden card",
+        "आयुष्मान",
+        "आयुष्मान भारत",
+        "आयुष्मान कार्ड",
+        "वय वंदना",
+        "जन आरोग्य"
+      ],
+      "audience": [
+        "poor",
+        "senior",
+        "everyone"
+      ],
+      "needs": [
+        "health"
+      ],
+      "min_age": null,
+      "max_age": null,
+      "gender": "any",
+      "source_url": "https://pmjay.gov.in",
+      "helpline": "14555",
+      "summary": {
+        "en": "Free hospital treatment up to ₹5 lakh per family per year; all citizens 70+ are covered.",
+        "hi": "हर परिवार को साल में ₹5 लाख तक मुफ़्त अस्पताल इलाज; 70+ उम्र के सभी नागरिक शामिल।"
+      },
+      "fields": {
+        "description": {
+          "en": "Ayushman Bharat PM-JAY is the government health assurance scheme that gives free, cashless hospital treatment at empanelled government and private hospitals.",
+          "hi": "आयुष्मान भारत पीएम-जेएवाई सरकार की स्वास्थ्य योजना है, जिसमें सूचीबद्ध सरकारी और निजी अस्पतालों में मुफ़्त और कैशलेस इलाज मिलता है।"
+        },
+        "eligibility": {
+          "en": "Poor and vulnerable families identified through SECC 2011 data, and families added by state governments, are eligible. In addition, every citizen aged 70 years or above is eligible regardless of income, through the Ayushman Vay Vandana card. Check your name on the beneficiary portal or call 14555.",
+          "hi": "SECC 2011 के आधार पर चिन्हित गरीब और वंचित परिवार, और राज्य सरकार द्वारा जोड़े गए परिवार पात्र हैं। इसके अलावा 70 साल या उससे ज़्यादा उम्र के सभी नागरिक, आय चाहे जितनी हो, आयुष्मान वय वंदना कार्ड से पात्र हैं। अपना नाम लाभार्थी पोर्टल पर या 14555 पर कॉल करके जांचें।"
+        },
+        "benefits": {
+          "en": "Health cover of up to ₹5 lakh per family per year for hospital treatment, cashless and paperless. It covers about 3 days before and 15 days after hospitalisation, and existing diseases are covered from the first day. Senior citizens aged 70 or above in already-covered families get an extra top-up of up to ₹5 lakh per year for themselves.",
+          "hi": "हर परिवार को साल में ₹5 लाख तक का अस्पताल इलाज, कैशलेस और बिना कागज़ी झंझट के। भर्ती से लगभग 3 दिन पहले और 15 दिन बाद का खर्च भी शामिल है, और पुरानी बीमारियां पहले दिन से कवर होती हैं। पहले से कवर परिवारों के 70+ उम्र के बुज़ुर्गों को अपने लिए ₹5 लाख तक का अतिरिक्त कवर मिलता है।"
+        },
+        "application_process": {
+          "en": "There is no application form. If you are eligible, get your Ayushman card made through the Ayushman app, the beneficiary portal, a Common Service Centre, or the Ayushman Mitra desk at an empanelled hospital. Aadhaar-based e-KYC is required, so keep your Aadhaar and ration card ready. Helpline: 14555.",
+          "hi": "कोई आवेदन फ़ॉर्म नहीं है। अगर आप पात्र हैं, तो आयुष्मान ऐप, लाभार्थी पोर्टल, कॉमन सर्विस सेंटर या सूचीबद्ध अस्पताल के आयुष्मान मित्र से अपना आयुष्मान कार्ड बनवाएं। आधार से ई-केवाईसी ज़रूरी है, इसलिए आधार और राशन कार्ड साथ रखें। हेल्पलाइन: 14555।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "pm-ujjwala",
+      "name": {
+        "en": "Pradhan Mantri Ujjwala Yojana (PMUY)",
+        "hi": "प्रधानमंत्री उज्ज्वला योजना"
+      },
+      "aliases": [
+        "ujjwala",
+        "ujjwala yojana",
+        "pmuy",
+        "pm ujjwala",
+        "ujala gas",
+        "free gas connection",
+        "उज्ज्वला",
+        "उज्जवला",
+        "उज्ज्वला योजना"
+      ],
+      "audience": [
+        "woman",
+        "poor"
+      ],
+      "needs": [
+        "gas"
+      ],
+      "min_age": 18,
+      "max_age": null,
+      "gender": "female",
+      "source_url": "https://pmuy.gov.in",
+      "helpline": "1800-233-3555",
+      "review": [
+        "Yearly number of subsidised refills was changed in 2026."
+      ],
+      "summary": {
+        "en": "Free LPG connection for women of poor households, plus ₹300 subsidy per cylinder.",
+        "hi": "गरीब परिवारों की महिलाओं को मुफ़्त एलपीजी कनेक्शन और हर सिलेंडर पर ₹300 सब्सिडी।"
+      },
+      "fields": {
+        "description": {
+          "en": "Pradhan Mantri Ujjwala Yojana provides LPG cooking gas connections to women from poor households.",
+          "hi": "प्रधानमंत्री उज्ज्वला योजना गरीब परिवारों की महिलाओं को खाना पकाने के लिए एलपीजी गैस कनेक्शन देती है।"
+        },
+        "eligibility": {
+          "en": "An adult woman (18 years or older) from a poor household that does not already have an LPG connection. Households from groups such as SC and ST, PMAY-Gramin beneficiaries, Antyodaya Anna Yojana card holders, forest dwellers, most backward classes, tea garden tribes, and other poor families through a self-declaration are covered.",
+          "hi": "18 साल या उससे बड़ी महिला, जिसके गरीब परिवार में पहले से एलपीजी कनेक्शन न हो। एससी-एसटी, पीएम आवास ग्रामीण के लाभार्थी, अंत्योदय कार्ड धारक, वनवासी, अति पिछड़ा वर्ग, चाय बागान जनजाति और स्व-घोषणा से गरीब परिवार इसमें शामिल हैं।"
+        },
+        "benefits": {
+          "en": "A deposit-free LPG connection; under Ujjwala 2.0 the first refill and the gas stove are also free. Beneficiaries get a subsidy of ₹300 per 14.2 kg cylinder on a limited number of refills each year. The yearly refill limit has changed more than once, so confirm the current limit with your LPG distributor.",
+          "hi": "बिना जमा राशि के एलपीजी कनेक्शन; उज्ज्वला 2.0 में पहला रिफ़िल और गैस चूल्हा भी मुफ़्त। लाभार्थियों को 14.2 किलो सिलेंडर पर ₹300 की सब्सिडी साल में तय संख्या के रिफ़िल पर मिलती है। यह संख्या कई बार बदली गई है, इसलिए अपने गैस वितरक से मौजूदा सीमा पूछें।"
+        },
+        "application_process": {
+          "en": "Apply online on the PMUY portal or at the nearest LPG distributor (Indane, Bharat Gas or HP Gas). Documents: the woman's Aadhaar, ration card or other family proof, bank account details and a passport photo. Toll-free helpline: 1800-233-3555.",
+          "hi": "पीएमयूवाई पोर्टल पर ऑनलाइन या नज़दीकी गैस वितरक (इंडेन, भारत गैस या एचपी गैस) पर आवेदन करें। कागज़: महिला का आधार, राशन कार्ड या परिवार का कोई प्रमाण, बैंक खाते की जानकारी और पासपोर्ट फ़ोटो। टोल-फ़्री हेल्पलाइन: 1800-233-3555।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "vb-g-ram-g",
+      "name": {
+        "en": "VB-G RAM G rural job guarantee (replaced MGNREGA)",
+        "hi": "वीबी-जी राम जी ग्रामीण रोज़गार गारंटी (मनरेगा की जगह)"
+      },
+      "aliases": [
+        "mgnrega",
+        "mnrega",
+        "nrega",
+        "narega",
+        "manrega",
+        "mgnregs",
+        "vb g ram g",
+        "vbg ram g",
+        "ram g",
+        "job card",
+        "rozgar guarantee",
+        "mahatma gandhi national rural employment guarantee",
+        "मनरेगा",
+        "नरेगा",
+        "महात्मा गांधी नरेगा",
+        "जॉब कार्ड",
+        "राम जी",
+        "रोज़गार गारंटी",
+        "रोजगार गारंटी"
+      ],
+      "audience": [
+        "rural_worker",
+        "poor"
+      ],
+      "needs": [
+        "employment",
+        "income"
+      ],
+      "min_age": 18,
+      "max_age": null,
+      "gender": "any",
+      "source_url": "https://rural.gov.in",
+      "helpline": null,
+      "review": [
+        "New Act in force from 1 July 2026; procedures may still be changing."
+      ],
+      "summary": {
+        "en": "Up to 125 days of guaranteed paid work a year for rural households.",
+        "hi": "ग्रामीण परिवारों को साल में 125 दिन तक मज़दूरी वाले काम की गारंटी।"
+      },
+      "fields": {
+        "description": {
+          "en": "VB-G RAM G is the rural employment guarantee scheme that replaced MGNREGA from 1 July 2026. It guarantees paid work to rural households whose adult members are willing to do unskilled manual work.",
+          "hi": "वीबी-जी राम जी ग्रामीण रोज़गार गारंटी योजना है, जिसने 1 जुलाई 2026 से मनरेगा की जगह ली है। इसमें बिना कौशल वाला शारीरिक काम करने को तैयार ग्रामीण परिवारों को मज़दूरी वाले काम की गारंटी मिलती है।"
+        },
+        "eligibility": {
+          "en": "Any rural household whose adult members (18 years or older) are willing to do unskilled manual work. MGNREGA job cards that are e-KYC verified remain valid under the new scheme.",
+          "hi": "कोई भी ग्रामीण परिवार, जिसके वयस्क सदस्य (18 साल या ज़्यादा) बिना कौशल वाला शारीरिक काम करने को तैयार हों। ई-केवाईसी से सत्यापित मनरेगा जॉब कार्ड नई योजना में भी मान्य हैं।"
+        },
+        "benefits": {
+          "en": "Up to 125 days of guaranteed wage employment per household in a financial year, up from 100 days under MGNREGA. Wages are paid directly into the bank or post office account at the rate notified for your state.",
+          "hi": "हर परिवार को एक वित्त वर्ष में 125 दिन तक मज़दूरी वाले काम की गारंटी, जो मनरेगा में 100 दिन थी। मज़दूरी आपके राज्य की तय दर पर सीधे बैंक या डाकघर खाते में आती है।"
+        },
+        "application_process": {
+          "en": "Register your household at the Gram Panchayat to get a free job card, with Aadhaar, a photo and bank account details. Then ask for work in writing at the Gram Panchayat. Because the rules changed on 1 July 2026, confirm the current process at your Gram Panchayat or block office.",
+          "hi": "ग्राम पंचायत में परिवार का पंजीकरण कराके मुफ़्त जॉब कार्ड बनवाएं; आधार, फ़ोटो और बैंक खाते की जानकारी साथ रखें। फिर ग्राम पंचायत में लिखित रूप में काम मांगें। 1 जुलाई 2026 से नियम बदले हैं, इसलिए ताज़ा प्रक्रिया ग्राम पंचायत या ब्लॉक कार्यालय से पूछें।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "pmay-g",
+      "name": {
+        "en": "PM Awas Yojana – Gramin (PMAY-G)",
+        "hi": "प्रधानमंत्री आवास योजना – ग्रामीण"
+      },
+      "aliases": [
+        "pm awas",
+        "pmay",
+        "pradhan mantri awas yojana",
+        "awas yojana",
+        "pmay g",
+        "pmay-g",
+        "pm awas gramin",
+        "awas gramin",
+        "gramin awas",
+        "indira awas",
+        "pm awas yojana gramin",
+        "पीएम आवास",
+        "आवास योजना",
+        "प्रधानमंत्री आवास",
+        "प्रधान मंत्री आवास",
+        "आवास ग्रामीण",
+        "ग्रामीण आवास",
+        "पीएम आवास ग्रामीण"
+      ],
+      "audience": [
+        "poor",
+        "rural_worker"
+      ],
+      "needs": [
+        "housing"
+      ],
+      "min_age": null,
+      "max_age": null,
+      "gender": "any",
+      "source_url": "https://pmayg.nic.in",
+      "helpline": null,
+      "summary": {
+        "en": "₹1.20–1.30 lakh to build a pucca house for poor rural families.",
+        "hi": "गरीब ग्रामीण परिवारों को पक्का घर बनाने के लिए ₹1.20–1.30 लाख।"
+      },
+      "fields": {
+        "description": {
+          "en": "PM Awas Yojana – Gramin gives financial help to poor rural families to build a pucca house.",
+          "hi": "प्रधानमंत्री आवास योजना – ग्रामीण गरीब ग्रामीण परिवारों को पक्का घर बनाने के लिए आर्थिक मदद देती है।"
+        },
+        "eligibility": {
+          "en": "Rural families who are homeless or live in kutcha or broken houses, identified through SECC 2011 data and the Awaas+ survey and verified by the Gram Sabha. Families that already have a pucca house, or meet exclusion rules such as a government job or paying income tax, are not eligible.",
+          "hi": "बेघर या कच्चे या टूटे घर में रहने वाले ग्रामीण परिवार, जिनकी पहचान SECC 2011 और आवास+ सर्वे से होती है और ग्राम सभा जांच करती है। जिनके पास पहले से पक्का घर है, या जो सरकारी नौकरी, आयकर जैसे बाहर करने वाले नियमों में आते हैं, वे पात्र नहीं हैं।"
+        },
+        "benefits": {
+          "en": "₹1.20 lakh per house in plain areas and ₹1.30 lakh in hilly, difficult and north-eastern areas, paid in instalments to the bank account. Beneficiaries can also get 90 to 95 days of unskilled wages under the rural job scheme and help for a toilet under Swachh Bharat Mission.",
+          "hi": "मैदानी इलाकों में हर घर के लिए ₹1.20 लाख और पहाड़ी, कठिन और पूर्वोत्तर इलाकों में ₹1.30 लाख, किस्तों में बैंक खाते में। साथ में ग्रामीण रोज़गार योजना से 90 से 95 दिन की मज़दूरी और स्वच्छ भारत मिशन से शौचालय की मदद भी मिल सकती है।"
+        },
+        "application_process": {
+          "en": "There is no open online form. Names come from the Awaas+ survey, which also has an app with face authentication and a self-survey option. Contact your Gram Panchayat or block office to get surveyed or to check the beneficiary list. Keep Aadhaar, bank account and job card details ready.",
+          "hi": "कोई खुला ऑनलाइन फ़ॉर्म नहीं है। नाम आवास+ सर्वे से आते हैं, जिसका ऐप चेहरा सत्यापन और ख़ुद सर्वे करने का विकल्प भी देता है। सर्वे कराने या लाभार्थी सूची देखने के लिए ग्राम पंचायत या ब्लॉक कार्यालय से संपर्क करें। आधार, बैंक खाता और जॉब कार्ड की जानकारी तैयार रखें।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "pmay-u",
+      "name": {
+        "en": "PM Awas Yojana – Urban 2.0 (PMAY-U)",
+        "hi": "प्रधानमंत्री आवास योजना – शहरी 2.0"
+      },
+      "aliases": [
+        "pm awas",
+        "pmay",
+        "pradhan mantri awas yojana",
+        "awas yojana",
+        "pmay u",
+        "pmay-u",
+        "pm awas urban",
+        "awas urban",
+        "pmay urban",
+        "pm awas shahri",
+        "पीएम आवास",
+        "आवास योजना",
+        "प्रधानमंत्री आवास",
+        "प्रधान मंत्री आवास",
+        "आवास शहरी",
+        "शहरी आवास",
+        "पीएम आवास शहरी"
+      ],
+      "audience": [
+        "urban",
+        "poor"
+      ],
+      "needs": [
+        "housing"
+      ],
+      "min_age": null,
+      "max_age": null,
+      "gender": "any",
+      "source_url": "https://pmay-urban.gov.in",
+      "helpline": null,
+      "summary": {
+        "en": "Up to ₹2.5 lakh to build or buy a house for urban EWS families; interest subsidy on home loans for LIG/MIG.",
+        "hi": "शहरी कमज़ोर वर्ग (EWS) को घर के लिए ₹2.5 लाख तक की मदद; निम्न और मध्यम आय वालों को होम लोन पर ब्याज सब्सिडी।"
+      },
+      "fields": {
+        "description": {
+          "en": "PM Awas Yojana – Urban 2.0 helps poor and middle-income families in towns and cities to build, buy or rent a pucca house.",
+          "hi": "प्रधानमंत्री आवास योजना – शहरी 2.0 शहरों और कस्बों के गरीब और मध्यम आय वाले परिवारों को पक्का घर बनाने, ख़रीदने या किराये पर लेने में मदद करती है।"
+        },
+        "eligibility": {
+          "en": "Urban families in the EWS (yearly income up to ₹3 lakh), LIG (₹3 to 6 lakh) or MIG (₹6 to 9 lakh) groups who do not own a pucca house anywhere in India.",
+          "hi": "शहरी परिवार जो ईडब्ल्यूएस (सालाना आय ₹3 लाख तक), एलआईजी (₹3 से 6 लाख) या एमआईजी (₹6 से 9 लाख) वर्ग में हों और जिनके पास देश में कहीं भी पक्का घर न हो।"
+        },
+        "benefits": {
+          "en": "EWS families (income up to ₹3 lakh) can get up to ₹2.5 lakh to build their own house or buy one in an affordable housing project. EWS, LIG and MIG families can also get an interest subsidy of up to ₹1.80 lakh on a home loan of up to ₹25 lakh, paid in yearly instalments.",
+          "hi": "ईडब्ल्यूएस परिवारों (आय ₹3 लाख तक) को अपना घर बनाने या सस्ती आवास परियोजना में घर ख़रीदने के लिए ₹2.5 लाख तक की मदद मिलती है। ईडब्ल्यूएस, एलआईजी और एमआईजी परिवारों को ₹25 लाख तक के होम लोन पर ₹1.80 लाख तक की ब्याज सब्सिडी भी मिल सकती है, जो सालाना किस्तों में आती है।"
+        },
+        "application_process": {
+          "en": "Apply on the PMAY-Urban 2.0 portal or through your municipality. Documents: Aadhaar of family members, income certificate, bank account details, and land or property papers where needed.",
+          "hi": "पीएमएवाई-शहरी 2.0 पोर्टल पर या अपनी नगर पालिका के ज़रिए आवेदन करें। कागज़: परिवार के सदस्यों का आधार, आय प्रमाण पत्र, बैंक खाते की जानकारी, और ज़रूरत हो तो ज़मीन या संपत्ति के कागज़।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "pm-mudra",
+      "name": {
+        "en": "Pradhan Mantri Mudra Yojana",
+        "hi": "प्रधानमंत्री मुद्रा योजना"
+      },
+      "aliases": [
+        "mudra",
+        "mudra loan",
+        "mudra yojana",
+        "pmmy",
+        "shishu loan",
+        "kishore loan",
+        "tarun loan",
+        "मुद्रा",
+        "मुद्रा लोन",
+        "मुद्रा योजना"
+      ],
+      "audience": [
+        "entrepreneur",
+        "woman",
+        "youth",
+        "everyone"
+      ],
+      "needs": [
+        "loan",
+        "business"
+      ],
+      "min_age": 18,
+      "max_age": null,
+      "gender": "any",
+      "source_url": "https://www.mudra.org.in",
+      "helpline": null,
+      "summary": {
+        "en": "Collateral-free business loans up to ₹20 lakh.",
+        "hi": "छोटे व्यापार के लिए बिना गारंटी ₹20 लाख तक का लोन।"
+      },
+      "fields": {
+        "description": {
+          "en": "Pradhan Mantri Mudra Yojana gives collateral-free loans to start or grow small non-farm businesses.",
+          "hi": "प्रधानमंत्री मुद्रा योजना छोटा व्यापार शुरू करने या बढ़ाने के लिए बिना गारंटी लोन देती है।"
+        },
+        "eligibility": {
+          "en": "Any Indian citizen with a plan for an income-earning business in manufacturing, trading, services or activities allied to farming, such as a small shop, food stall, tailoring, repair work or transport.",
+          "hi": "कोई भी भारतीय नागरिक, जिसके पास कमाई वाले व्यापार की योजना हो, जैसे छोटी दुकान, खाने का ठेला, सिलाई, मरम्मत का काम, परिवहन या खेती से जुड़ा काम।"
+        },
+        "benefits": {
+          "en": "Loans without collateral in four types: Shishu up to ₹50,000, Kishore from ₹50,000 to ₹5 lakh, Tarun from ₹5 lakh to ₹10 lakh, and Tarun Plus from ₹10 lakh to ₹20 lakh for people who have repaid an earlier Tarun loan. The bank sets the interest rate.",
+          "hi": "बिना गारंटी चार तरह के लोन: शिशु ₹50,000 तक, किशोर ₹50,000 से ₹5 लाख, तरुण ₹5 से ₹10 लाख, और तरुण प्लस ₹10 से ₹20 लाख, उनके लिए जिन्होंने पिछला तरुण लोन चुका दिया हो। ब्याज दर बैंक तय करता है।"
+        },
+        "application_process": {
+          "en": "Apply at any bank, small finance bank, NBFC or microfinance institution, or online on the Jan Samarth portal. Documents: Aadhaar, PAN, address proof, photos, business proof or plan, and quotations for machines or stock.",
+          "hi": "किसी भी बैंक, स्मॉल फ़ाइनेंस बैंक, एनबीएफ़सी या माइक्रोफ़ाइनेंस संस्था में, या जन समर्थ पोर्टल पर ऑनलाइन आवेदन करें। कागज़: आधार, पैन, पते का प्रमाण, फ़ोटो, व्यापार का प्रमाण या योजना, और मशीन या सामान के कोटेशन।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "kcc",
+      "requires": [
+        "farmer",
+        "fisher",
+        "livestock"
+      ],
+      "name": {
+        "en": "Kisan Credit Card (KCC)",
+        "hi": "किसान क्रेडिट कार्ड"
+      },
+      "aliases": [
+        "kcc",
+        "kisan credit card",
+        "kisan card",
+        "kisan loan",
+        "krishi loan",
+        "किसान क्रेडिट कार्ड",
+        "केसीसी",
+        "किसान कार्ड"
+      ],
+      "audience": [
+        "farmer",
+        "fisher",
+        "livestock"
+      ],
+      "needs": [
+        "loan"
+      ],
+      "min_age": 18,
+      "max_age": null,
+      "gender": "any",
+      "source_url": "https://www.myscheme.gov.in/schemes/kcc",
+      "helpline": null,
+      "review": [
+        "Subsidised-interest limit raised from ₹3 lakh to ₹5 lakh; confirm bank-level rollout."
+      ],
+      "summary": {
+        "en": "Low-interest crop and allied loans for farmers (effective 4% if repaid on time).",
+        "hi": "किसानों को कम ब्याज पर खेती का लोन (समय पर चुकाने पर प्रभावी 4%)।"
+      },
+      "fields": {
+        "description": {
+          "en": "Kisan Credit Card gives farmers timely credit at low interest for farming and allied work such as animal husbandry and fisheries.",
+          "hi": "किसान क्रेडिट कार्ड किसानों को खेती और पशुपालन, मछली पालन जैसे कामों के लिए समय पर कम ब्याज वाला कर्ज़ देता है।"
+        },
+        "eligibility": {
+          "en": "Farmers who own or cultivate land, tenant farmers, oral lessees and sharecroppers, self-help groups or joint liability groups of farmers, and people doing animal husbandry or fisheries.",
+          "hi": "ज़मीन के मालिक या खेती करने वाले किसान, किरायेदार और बटाईदार किसान, किसानों के स्वयं सहायता समूह, और पशुपालन या मछली पालन करने वाले लोग।"
+        },
+        "benefits": {
+          "en": "Short-term loans at subsidised interest of about 7% a year, which falls to an effective 4% if repaid on time; the subsidised limit has been raised from ₹3 lakh to ₹5 lakh. Loans up to ₹2 lakh need no collateral. The card works as a revolving credit limit; confirm the exact terms with your bank.",
+          "hi": "लगभग 7% सालाना की रियायती ब्याज दर पर अल्पकालिक लोन, समय पर चुकाने पर प्रभावी दर 4%; रियायत की सीमा ₹3 लाख से बढ़ाकर ₹5 लाख की गई है। ₹2 लाख तक के लोन पर कोई गारंटी नहीं चाहिए। सही शर्तें अपने बैंक से पक्की करें।"
+        },
+        "application_process": {
+          "en": "Apply at any commercial, regional rural or cooperative bank, or through a Common Service Centre; PM-KISAN beneficiaries can use a simple one-page form. Documents: Aadhaar, land records or tenancy proof, a passport photo and crop details.",
+          "hi": "किसी भी व्यावसायिक, क्षेत्रीय ग्रामीण या सहकारी बैंक में, या कॉमन सर्विस सेंटर से आवेदन करें; पीएम-किसान लाभार्थी एक पेज का आसान फ़ॉर्म भर सकते हैं। कागज़: आधार, ज़मीन के कागज़ या बटाई का प्रमाण, फ़ोटो और फ़सल की जानकारी।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "sukanya",
+      "requires": [
+        "girl_child"
+      ],
+      "name": {
+        "en": "Sukanya Samriddhi Yojana",
+        "hi": "सुकन्या समृद्धि योजना"
+      },
+      "aliases": [
+        "sukanya",
+        "sukanya samriddhi",
+        "sukanya samriddhi yojana",
+        "ssy",
+        "sukanya yojana",
+        "सुकन्या",
+        "सुकन्या समृद्धि",
+        "सुकन्या योजना"
+      ],
+      "audience": [
+        "girl_child",
+        "woman"
+      ],
+      "needs": [
+        "savings",
+        "education"
+      ],
+      "min_age": null,
+      "max_age": null,
+      "gender": "any",
+      "source_url": "https://www.indiapost.gov.in",
+      "helpline": null,
+      "summary": {
+        "en": "High-interest, tax-free savings account for a daughter below 10.",
+        "hi": "10 साल से कम उम्र की बेटी के लिए ज़्यादा ब्याज वाला, टैक्स-फ़्री बचत खाता।"
+      },
+      "fields": {
+        "description": {
+          "en": "Sukanya Samriddhi Yojana is a small-savings account for a girl child that builds money for her education and marriage.",
+          "hi": "सुकन्या समृद्धि योजना बेटी के लिए छोटी बचत का खाता है, जिससे उसकी पढ़ाई और शादी के लिए पैसा जमा होता है।"
+        },
+        "eligibility": {
+          "en": "A parent or legal guardian can open the account for a girl below 10 years of age. A family can open at most two accounts, with an exception for twins or triplets.",
+          "hi": "माता-पिता या कानूनी अभिभावक 10 साल से कम उम्र की बेटी के नाम खाता खोल सकते हैं। एक परिवार ज़्यादा से ज़्यादा दो खाते खोल सकता है; जुड़वां या तीन बच्चों पर छूट है।"
+        },
+        "benefits": {
+          "en": "The interest rate is set by the government every quarter and was 8.2% a year in 2026; deposits get tax benefit under section 80C and the interest is tax-free. Deposit at least ₹250 and at most ₹1.5 lakh a year for 15 years. The account matures after 21 years, and up to half can be withdrawn after the girl turns 18 for her education.",
+          "hi": "ब्याज दर सरकार हर तिमाही तय करती है, जो 2026 में 8.2% सालाना थी; जमा पर धारा 80सी की टैक्स छूट और ब्याज टैक्स-फ़्री है। 15 साल तक हर साल कम से कम ₹250 और ज़्यादा से ज़्यादा ₹1.5 लाख जमा करें। खाता 21 साल में पूरा होता है, और बेटी के 18 साल होने पर पढ़ाई के लिए आधी रकम निकाली जा सकती है।"
+        },
+        "application_process": {
+          "en": "Open the account at a post office or an authorised bank. Documents: the girl's birth certificate, the parent's Aadhaar or ID and address proof, and photos.",
+          "hi": "डाकघर या अधिकृत बैंक में खाता खोलें। कागज़: बेटी का जन्म प्रमाण पत्र, माता-पिता का आधार या पहचान और पते का प्रमाण, और फ़ोटो।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "apy",
+      "name": {
+        "en": "Atal Pension Yojana",
+        "hi": "अटल पेंशन योजना"
+      },
+      "aliases": [
+        "atal pension",
+        "atal pension yojana",
+        "apy",
+        "अटल पेंशन",
+        "अटल पेंशन योजना"
+      ],
+      "audience": [
+        "everyone",
+        "rural_worker",
+        "youth"
+      ],
+      "needs": [
+        "pension"
+      ],
+      "min_age": 18,
+      "max_age": 40,
+      "gender": "any",
+      "source_url": "https://npscra.nsdl.co.in/scheme-details.php",
+      "helpline": "1800-889-1030",
+      "summary": {
+        "en": "Guaranteed pension of ₹1,000–5,000 a month from age 60 (join at 18–40).",
+        "hi": "60 साल के बाद ₹1,000–5,000 मासिक गारंटीड पेंशन (18–40 उम्र में जुड़ें)।"
+      },
+      "fields": {
+        "description": {
+          "en": "Atal Pension Yojana is a pension scheme mainly for workers in the unorganised sector, extended until March 2031.",
+          "hi": "अटल पेंशन योजना मुख्य रूप से असंगठित क्षेत्र के कामगारों के लिए पेंशन योजना है, जिसे मार्च 2031 तक बढ़ाया गया है।"
+        },
+        "eligibility": {
+          "en": "Indian citizens aged 18 to 40 years with a savings account in a bank or post office. Since 1 October 2022, anyone who is or has been an income-tax payer cannot open a new account.",
+          "hi": "18 से 40 साल के भारतीय नागरिक, जिनका बैंक या डाकघर में बचत खाता हो। 1 अक्टूबर 2022 से जो व्यक्ति आयकर देता है या पहले दे चुका है, वह नया खाता नहीं खोल सकता।"
+        },
+        "benefits": {
+          "en": "A guaranteed monthly pension of ₹1,000, ₹2,000, ₹3,000, ₹4,000 or ₹5,000 from age 60, depending on the amount you choose and your age when you join. After the member's death the spouse gets the same pension, and after both, the nominee gets the saved amount.",
+          "hi": "60 साल के बाद ₹1,000, ₹2,000, ₹3,000, ₹4,000 या ₹5,000 की गारंटीड मासिक पेंशन, जो चुनी गई रकम और जुड़ने की उम्र पर निर्भर है। सदस्य की मृत्यु के बाद पति या पत्नी को वही पेंशन मिलती है, और दोनों के बाद नॉमिनी को जमा रकम मिलती है।"
+        },
+        "application_process": {
+          "en": "Apply at the bank or post office where you have a savings account, or through your bank's app or net banking. The monthly contribution is auto-debited from your account. Keep Aadhaar and your mobile number ready.",
+          "hi": "जिस बैंक या डाकघर में आपका बचत खाता है, वहां या बैंक के ऐप या नेट बैंकिंग से आवेदन करें। मासिक योगदान खाते से अपने आप कटता है। आधार और मोबाइल नंबर तैयार रखें।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "pmjjby",
+      "name": {
+        "en": "PM Jeevan Jyoti Bima Yojana (PMJJBY)",
+        "hi": "प्रधानमंत्री जीवन ज्योति बीमा योजना"
+      },
+      "aliases": [
+        "pmjjby",
+        "jeevan jyoti",
+        "jeevan jyoti bima",
+        "jivan jyoti",
+        "जीवन ज्योति",
+        "जीवन ज्योति बीमा"
+      ],
+      "audience": [
+        "everyone"
+      ],
+      "needs": [
+        "insurance"
+      ],
+      "min_age": 18,
+      "max_age": 50,
+      "gender": "any",
+      "source_url": "https://jansuraksha.gov.in",
+      "helpline": "1800-180-1111",
+      "summary": {
+        "en": "₹2 lakh life insurance for ₹436 a year.",
+        "hi": "₹436 सालाना में ₹2 लाख का जीवन बीमा।"
+      },
+      "fields": {
+        "description": {
+          "en": "PM Jeevan Jyoti Bima Yojana is a low-cost life insurance scheme run through banks and post offices.",
+          "hi": "प्रधानमंत्री जीवन ज्योति बीमा योजना बैंक और डाकघर के ज़रिए चलने वाली सस्ती जीवन बीमा योजना है।"
+        },
+        "eligibility": {
+          "en": "People aged 18 to 50 years with a savings account in a bank or post office. Once enrolled before 50, cover can continue up to age 55 if the premium is paid.",
+          "hi": "18 से 50 साल के लोग, जिनका बैंक या डाकघर में बचत खाता हो। 50 से पहले जुड़ने पर प्रीमियम भरते रहने से 55 साल तक कवर चलता है।"
+        },
+        "benefits": {
+          "en": "Life cover of ₹2 lakh for death due to any cause, for a premium of ₹436 a year auto-debited from your account.",
+          "hi": "किसी भी कारण से मृत्यु पर ₹2 लाख का जीवन बीमा, सालाना ₹436 प्रीमियम पर, जो खाते से अपने आप कटता है।"
+        },
+        "application_process": {
+          "en": "Enrol at your bank or post office branch, or through your bank's app or net banking, by giving consent for auto-debit. Keep Aadhaar and nominee details ready.",
+          "hi": "अपने बैंक या डाकघर में, या बैंक के ऐप या नेट बैंकिंग से, ऑटो-डेबिट की सहमति देकर जुड़ें। आधार और नॉमिनी की जानकारी तैयार रखें।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "pmsby",
+      "name": {
+        "en": "PM Suraksha Bima Yojana (PMSBY)",
+        "hi": "प्रधानमंत्री सुरक्षा बीमा योजना"
+      },
+      "aliases": [
+        "pmsby",
+        "suraksha bima",
+        "suraksha bima yojana",
+        "accident insurance",
+        "सुरक्षा बीमा",
+        "दुर्घटना बीमा"
+      ],
+      "audience": [
+        "everyone"
+      ],
+      "needs": [
+        "insurance"
+      ],
+      "min_age": 18,
+      "max_age": 70,
+      "gender": "any",
+      "source_url": "https://jansuraksha.gov.in",
+      "helpline": "1800-180-1111",
+      "summary": {
+        "en": "₹2 lakh accident insurance for ₹20 a year.",
+        "hi": "₹20 सालाना में ₹2 लाख का दुर्घटना बीमा।"
+      },
+      "fields": {
+        "description": {
+          "en": "PM Suraksha Bima Yojana is a very low-cost accident insurance scheme run through banks and post offices.",
+          "hi": "प्रधानमंत्री सुरक्षा बीमा योजना बैंक और डाकघर के ज़रिए चलने वाली बहुत सस्ती दुर्घटना बीमा योजना है।"
+        },
+        "eligibility": {
+          "en": "People aged 18 to 70 years with a savings account in a bank or post office.",
+          "hi": "18 से 70 साल के लोग, जिनका बैंक या डाकघर में बचत खाता हो।"
+        },
+        "benefits": {
+          "en": "₹2 lakh for accidental death or total permanent disability, and ₹1 lakh for partial permanent disability, for a premium of ₹20 a year.",
+          "hi": "दुर्घटना में मृत्यु या पूरी स्थायी विकलांगता पर ₹2 लाख, और आंशिक स्थायी विकलांगता पर ₹1 लाख, सालाना सिर्फ़ ₹20 प्रीमियम पर।"
+        },
+        "application_process": {
+          "en": "Enrol at your bank or post office branch, or through your bank's app or net banking, by giving consent for auto-debit. Keep Aadhaar and nominee details ready.",
+          "hi": "अपने बैंक या डाकघर में, या बैंक के ऐप या नेट बैंकिंग से, ऑटो-डेबिट की सहमति देकर जुड़ें। आधार और नॉमिनी की जानकारी तैयार रखें।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "pmjdy",
+      "name": {
+        "en": "PM Jan Dhan Yojana",
+        "hi": "प्रधानमंत्री जन धन योजना"
+      },
+      "aliases": [
+        "jan dhan",
+        "jandhan",
+        "jan dhan yojana",
+        "pmjdy",
+        "jan dhan account",
+        "zero balance account",
+        "जन धन",
+        "जनधन",
+        "जन धन खाता"
+      ],
+      "audience": [
+        "everyone",
+        "poor"
+      ],
+      "needs": [
+        "banking"
+      ],
+      "min_age": 10,
+      "max_age": null,
+      "gender": "any",
+      "source_url": "https://pmjdy.gov.in",
+      "helpline": "1800-11-0001",
+      "summary": {
+        "en": "Free zero-balance bank account with RuPay card and accident cover.",
+        "hi": "रुपे कार्ड और दुर्घटना बीमा के साथ मुफ़्त ज़ीरो बैलेंस बैंक खाता।"
+      },
+      "fields": {
+        "description": {
+          "en": "PM Jan Dhan Yojana lets anyone open a basic bank account with no minimum balance.",
+          "hi": "प्रधानमंत्री जन धन योजना में कोई भी बिना न्यूनतम बैलेंस के बैंक खाता खोल सकता है।"
+        },
+        "eligibility": {
+          "en": "Any Indian citizen aged 10 or above who does not have a bank account can open one.",
+          "hi": "10 साल या उससे बड़ा कोई भी भारतीय नागरिक, जिसका बैंक खाता नहीं है, खाता खोल सकता है।"
+        },
+        "benefits": {
+          "en": "A zero-balance savings account with a free RuPay debit card. Accounts opened after 28 August 2018 get ₹2 lakh accident insurance (older accounts ₹1 lakh) if the card was used at least once in the 90 days before the accident. An overdraft of up to ₹10,000 is available to one member per family after six months of good account use.",
+          "hi": "ज़ीरो बैलेंस बचत खाता और मुफ़्त रुपे डेबिट कार्ड। 28 अगस्त 2018 के बाद खुले खातों पर ₹2 लाख का दुर्घटना बीमा (पुराने खातों पर ₹1 लाख) मिलता है, अगर दुर्घटना से पहले 90 दिनों में कार्ड कम से कम एक बार इस्तेमाल हुआ हो। छह महीने अच्छे से खाता चलाने पर परिवार के एक सदस्य को ₹10,000 तक का ओवरड्राफ़्ट मिल सकता है।"
+        },
+        "application_process": {
+          "en": "Visit any bank branch or Bank Mitra and fill the account opening form. Aadhaar is enough; without documents you can open a small account and complete KYC later.",
+          "hi": "किसी भी बैंक शाखा या बैंक मित्र के पास जाकर खाता खोलने का फ़ॉर्म भरें। आधार काफ़ी है; कागज़ न हों तो छोटा खाता खोलकर बाद में केवाईसी पूरी कर सकते हैं।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "old-age-pension",
+      "requires": [
+        "senior"
+      ],
+      "name": {
+        "en": "Old Age Pension (PM Vridhavastha Pension Yojana, NSAP)",
+        "hi": "वृद्धावस्था पेंशन (प्रधानमंत्री वृद्धावस्था पेंशन योजना)"
+      },
+      "aliases": [
+        "old age pension",
+        "vridha pension",
+        "vridhavastha pension",
+        "budhapa pension",
+        "ignoaps",
+        "senior citizen pension",
+        "वृद्धावस्था पेंशन",
+        "वृद्धा पेंशन",
+        "बुढ़ापा पेंशन",
+        "बुजुर्ग पेंशन",
+        "बुज़ुर्ग पेंशन"
+      ],
+      "audience": [
+        "senior",
+        "poor"
+      ],
+      "needs": [
+        "pension"
+      ],
+      "min_age": 60,
+      "max_age": null,
+      "gender": "any",
+      "source_url": "https://nsap.nic.in",
+      "helpline": null,
+      "review": [
+        "Programme renamed and continued for 2026-31; confirm central amounts."
+      ],
+      "summary": {
+        "en": "Monthly pension for BPL persons aged 60+; states add a top-up.",
+        "hi": "60+ उम्र के गरीब (बीपीएल) लोगों को मासिक पेंशन; राज्य भी राशि जोड़ते हैं।"
+      },
+      "fields": {
+        "description": {
+          "en": "The old age pension under the National Social Assistance Programme, now called PM Vridhavastha Pension Yojana, gives a monthly pension to poor elderly people.",
+          "hi": "राष्ट्रीय सामाजिक सहायता कार्यक्रम की वृद्धावस्था पेंशन, जिसे अब प्रधानमंत्री वृद्धावस्था पेंशन योजना कहते हैं, गरीब बुज़ुर्गों को मासिक पेंशन देती है।"
+        },
+        "eligibility": {
+          "en": "People aged 60 years or above from below-poverty-line (BPL) households. Many states run their own old age pension with wider rules.",
+          "hi": "60 साल या उससे ज़्यादा उम्र के गरीबी रेखा से नीचे (बीपीएल) परिवारों के लोग। कई राज्य अपनी वृद्धावस्था पेंशन भी चलाते हैं, जिनके नियम ज़्यादा खुले हैं।"
+        },
+        "benefits": {
+          "en": "A monthly pension paid into the bank or post office account. The Centre pays a fixed part and most states add their own top-up, so the total amount depends on your state.",
+          "hi": "बैंक या डाकघर खाते में हर महीने पेंशन। केंद्र एक तय हिस्सा देता है और ज़्यादातर राज्य अपनी राशि जोड़ते हैं, इसलिए कुल रकम आपके राज्य पर निर्भर है।"
+        },
+        "application_process": {
+          "en": "Apply at your Gram Panchayat, block office or municipal office, or on your state's social welfare pension portal. Documents: age proof, BPL card or ration card, Aadhaar, bank account details and a photo.",
+          "hi": "ग्राम पंचायत, ब्लॉक कार्यालय, नगर पालिका या अपने राज्य के समाज कल्याण पेंशन पोर्टल पर आवेदन करें। कागज़: उम्र का प्रमाण, बीपीएल या राशन कार्ड, आधार, बैंक खाते की जानकारी और फ़ोटो।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "widow-pension",
+      "requires": [
+        "widow"
+      ],
+      "name": {
+        "en": "Widow Pension (PM Vidhawa Pension Yojana, NSAP)",
+        "hi": "विधवा पेंशन (प्रधानमंत्री विधवा पेंशन योजना)"
+      },
+      "aliases": [
+        "widow pension",
+        "vidhwa pension",
+        "vidhva pension",
+        "vidhawa pension",
+        "ignwps",
+        "विधवा पेंशन",
+        "विधवा पेंशन योजना"
+      ],
+      "audience": [
+        "widow",
+        "woman",
+        "poor"
+      ],
+      "needs": [
+        "pension"
+      ],
+      "min_age": 40,
+      "max_age": null,
+      "gender": "female",
+      "source_url": "https://nsap.nic.in",
+      "helpline": null,
+      "review": [
+        "Programme renamed and continued for 2026-31; confirm age limits and amounts."
+      ],
+      "summary": {
+        "en": "Monthly pension for widows from BPL families; states add a top-up.",
+        "hi": "गरीब (बीपीएल) परिवारों की विधवा महिलाओं को मासिक पेंशन।"
+      },
+      "fields": {
+        "description": {
+          "en": "The widow pension under the National Social Assistance Programme, now called PM Vidhawa Pension Yojana, gives a monthly pension to poor widows.",
+          "hi": "राष्ट्रीय सामाजिक सहायता कार्यक्रम की विधवा पेंशन, जिसे अब प्रधानमंत्री विधवा पेंशन योजना कहते हैं, गरीब विधवा महिलाओं को मासिक पेंशन देती है।"
+        },
+        "eligibility": {
+          "en": "Widows aged 40 years or above from below-poverty-line (BPL) households. Most states also run their own widow pension, often for younger widows too, so check your state's rules.",
+          "hi": "40 साल या उससे ज़्यादा उम्र की, गरीबी रेखा से नीचे (बीपीएल) परिवार की विधवा महिलाएं। ज़्यादातर राज्य अपनी विधवा पेंशन भी चलाते हैं, जो अक्सर कम उम्र की विधवाओं को भी मिलती है, इसलिए अपने राज्य के नियम देखें।"
+        },
+        "benefits": {
+          "en": "A monthly pension paid into the bank or post office account. The Centre pays a fixed part and most states add their own top-up, so the total amount depends on your state.",
+          "hi": "बैंक या डाकघर खाते में हर महीने पेंशन। केंद्र एक तय हिस्सा देता है और ज़्यादातर राज्य अपनी राशि जोड़ते हैं, इसलिए कुल रकम आपके राज्य पर निर्भर है।"
+        },
+        "application_process": {
+          "en": "Apply at your Gram Panchayat, block office or municipal office, or on your state's social welfare pension portal. Documents: husband's death certificate, age proof, BPL or ration card, Aadhaar, bank account details and a photo.",
+          "hi": "ग्राम पंचायत, ब्लॉक कार्यालय, नगर पालिका या राज्य के समाज कल्याण पेंशन पोर्टल पर आवेदन करें। कागज़: पति का मृत्यु प्रमाण पत्र, उम्र का प्रमाण, बीपीएल या राशन कार्ड, आधार, बैंक खाते की जानकारी और फ़ोटो।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "disability-pension",
+      "requires": [
+        "disabled"
+      ],
+      "name": {
+        "en": "Disability Pension (NSAP)",
+        "hi": "दिव्यांग पेंशन (राष्ट्रीय सामाजिक सहायता कार्यक्रम)"
+      },
+      "aliases": [
+        "disability pension",
+        "viklang pension",
+        "divyang pension",
+        "handicap pension",
+        "igndps",
+        "विकलांग पेंशन",
+        "दिव्यांग पेंशन",
+        "विकलांगता पेंशन"
+      ],
+      "audience": [
+        "disabled",
+        "poor"
+      ],
+      "needs": [
+        "pension"
+      ],
+      "min_age": 18,
+      "max_age": null,
+      "gender": "any",
+      "source_url": "https://nsap.nic.in",
+      "helpline": null,
+      "review": [
+        "Eligibility widened and amounts raised in 2026; confirm details."
+      ],
+      "summary": {
+        "en": "Monthly pension for poor persons with severe disability.",
+        "hi": "गंभीर दिव्यांगता वाले गरीब लोगों को मासिक पेंशन।"
+      },
+      "fields": {
+        "description": {
+          "en": "The disability pension under the National Social Assistance Programme gives a monthly pension to poor persons with disabilities.",
+          "hi": "राष्ट्रीय सामाजिक सहायता कार्यक्रम की दिव्यांग पेंशन गरीब दिव्यांग लोगों को मासिक पेंशन देती है।"
+        },
+        "eligibility": {
+          "en": "Adults with severe or multiple disabilities from below-poverty-line (BPL) households. Eligibility was widened in 2026, and states run their own disability pensions too, so check the current rules with your social welfare office.",
+          "hi": "गरीबी रेखा से नीचे (बीपीएल) परिवारों के गंभीर या कई तरह की दिव्यांगता वाले वयस्क। 2026 में पात्रता बढ़ाई गई है और राज्य अपनी दिव्यांग पेंशन भी चलाते हैं, इसलिए ताज़ा नियम समाज कल्याण कार्यालय से पूछें।"
+        },
+        "benefits": {
+          "en": "A monthly pension paid into the bank or post office account. The Centre pays a fixed part and most states add their own top-up, so the total amount depends on your state.",
+          "hi": "बैंक या डाकघर खाते में हर महीने पेंशन। केंद्र एक तय हिस्सा देता है और ज़्यादातर राज्य अपनी राशि जोड़ते हैं, इसलिए कुल रकम आपके राज्य पर निर्भर है।"
+        },
+        "application_process": {
+          "en": "Apply at your Gram Panchayat, block office, municipal office or district social welfare office. Documents: disability certificate or UDID card, BPL or ration card, Aadhaar, bank account details and a photo.",
+          "hi": "ग्राम पंचायत, ब्लॉक, नगर पालिका या ज़िला समाज कल्याण कार्यालय में आवेदन करें। कागज़: दिव्यांगता प्रमाण पत्र या यूडीआईडी कार्ड, बीपीएल या राशन कार्ड, आधार, बैंक खाते की जानकारी और फ़ोटो।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "pmmvy",
+      "requires": [
+        "pregnant"
+      ],
+      "name": {
+        "en": "PM Matru Vandana Yojana (PMMVY)",
+        "hi": "प्रधानमंत्री मातृ वंदना योजना"
+      },
+      "aliases": [
+        "pmmvy",
+        "matru vandana",
+        "matritva vandana",
+        "maternity benefit",
+        "pregnancy scheme",
+        "मातृ वंदना",
+        "मातृत्व वंदना",
+        "मातृ वंदना योजना"
+      ],
+      "audience": [
+        "pregnant",
+        "woman"
+      ],
+      "needs": [
+        "income",
+        "health"
+      ],
+      "min_age": 19,
+      "max_age": null,
+      "gender": "female",
+      "source_url": "https://pmmvy.wcd.gov.in",
+      "helpline": "14408",
+      "summary": {
+        "en": "₹5,000 for the first child; ₹6,000 if the second child is a girl.",
+        "hi": "पहले बच्चे पर ₹5,000; दूसरी संतान बेटी हो तो ₹6,000।"
+      },
+      "fields": {
+        "description": {
+          "en": "PM Matru Vandana Yojana gives cash support to pregnant women and new mothers for better nutrition and rest.",
+          "hi": "प्रधानमंत्री मातृ वंदना योजना गर्भवती महिलाओं और नई माताओं को अच्छे पोषण और आराम के लिए नकद मदद देती है।"
+        },
+        "eligibility": {
+          "en": "Pregnant women and new mothers for the first child, and for the second child if it is a girl. Women working in government jobs or PSUs who get similar maternity benefits are excluded. Eligible women include those from SC or ST families, BPL or ration card households, families with income below ₹8 lakh, and holders of e-Shram, Ayushman or job cards.",
+          "hi": "पहले बच्चे के लिए, और दूसरी संतान बेटी होने पर, गर्भवती महिलाएं और नई माताएं। सरकारी नौकरी या सार्वजनिक उपक्रम में काम करने वाली महिलाएं, जिन्हें ऐसा लाभ पहले से मिलता है, शामिल नहीं हैं। एससी-एसटी, बीपीएल या राशन कार्ड वाले परिवार, ₹8 लाख से कम आय वाले परिवार, और ई-श्रम, आयुष्मान या जॉब कार्ड वाली महिलाएं पात्र हैं।"
+        },
+        "benefits": {
+          "en": "₹5,000 for the first child in two instalments, and ₹6,000 in one instalment if the second child is a girl, paid directly to the bank or post office account.",
+          "hi": "पहले बच्चे पर ₹5,000 दो किस्तों में, और दूसरी संतान बेटी होने पर ₹6,000 एक किस्त में, सीधे बैंक या डाकघर खाते में।"
+        },
+        "application_process": {
+          "en": "Register through your Anganwadi worker or ASHA, at the health centre, or on the PMMVY portal. Documents: Aadhaar, Mother and Child Protection card, bank account details and proof of eligibility. Helpline: 14408.",
+          "hi": "अपनी आंगनवाड़ी कार्यकर्ता या आशा दीदी, स्वास्थ्य केंद्र या पीएमएमवीवाई पोर्टल से पंजीकरण कराएं। कागज़: आधार, मातृ एवं शिशु सुरक्षा कार्ड, बैंक खाते की जानकारी और पात्रता का प्रमाण। हेल्पलाइन: 14408।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "pm-vishwakarma",
+      "requires": [
+        "artisan"
+      ],
+      "name": {
+        "en": "PM Vishwakarma",
+        "hi": "पीएम विश्वकर्मा"
+      },
+      "aliases": [
+        "vishwakarma",
+        "pm vishwakarma",
+        "vishwakarma yojana",
+        "विश्वकर्मा",
+        "पीएम विश्वकर्मा",
+        "विश्वकर्मा योजना"
+      ],
+      "audience": [
+        "artisan"
+      ],
+      "needs": [
+        "loan",
+        "skills",
+        "business"
+      ],
+      "min_age": 18,
+      "max_age": null,
+      "gender": "any",
+      "source_url": "https://pmvishwakarma.gov.in",
+      "helpline": "18002677777",
+      "summary": {
+        "en": "Training, ₹15,000 toolkit and cheap loans for traditional artisans.",
+        "hi": "पारंपरिक कारीगरों को प्रशिक्षण, ₹15,000 टूलकिट और सस्ता लोन।"
+      },
+      "fields": {
+        "description": {
+          "en": "PM Vishwakarma supports traditional artisans and craftspeople with recognition, training, tools and cheap credit.",
+          "hi": "पीएम विश्वकर्मा पारंपरिक कारीगरों और शिल्पकारों को पहचान, प्रशिक्षण, औज़ार और सस्ता कर्ज़ देकर मदद करती है।"
+        },
+        "eligibility": {
+          "en": "Self-employed artisans aged 18 or above working with hands and tools in one of 18 trades, such as carpenter, blacksmith, goldsmith, potter, cobbler, mason, tailor, barber, washerman, basket maker or toy maker. Only one member per family can benefit, and government employees and their families are excluded.",
+          "hi": "18 साल या उससे बड़े स्वरोज़गार कारीगर, जो हाथ और औज़ार से 18 पारंपरिक कामों में से किसी में लगे हों, जैसे बढ़ई, लोहार, सुनार, कुम्हार, मोची, राजमिस्त्री, दर्ज़ी, नाई, धोबी, टोकरी या खिलौना बनाने वाले। एक परिवार से एक ही सदस्य लाभ ले सकता है, और सरकारी कर्मचारी और उनके परिवार शामिल नहीं हैं।"
+        },
+        "benefits": {
+          "en": "A PM Vishwakarma certificate and ID card, skill training with a stipend of ₹500 a day, a toolkit e-voucher of up to ₹15,000, and collateral-free loans at a concessional 5% interest: ₹1 lakh repayable in 18 months, then ₹2 lakh repayable in 30 months. There are also incentives for digital payments and marketing support.",
+          "hi": "पीएम विश्वकर्मा प्रमाण पत्र और पहचान पत्र, ₹500 रोज़ाना भत्ते के साथ प्रशिक्षण, ₹15,000 तक का टूलकिट ई-वाउचर, और 5% रियायती ब्याज पर बिना गारंटी लोन: पहले ₹1 लाख, 18 महीने में चुकाना, फिर ₹2 लाख, 30 महीने में चुकाना। डिजिटल भुगतान पर प्रोत्साहन और बाज़ार में मदद भी मिलती है।"
+        },
+        "application_process": {
+          "en": "Register at a Common Service Centre with Aadhaar, mobile number and bank details; verification is done by the Gram Panchayat or urban local body, then the district committee.",
+          "hi": "आधार, मोबाइल नंबर और बैंक की जानकारी के साथ कॉमन सर्विस सेंटर पर पंजीकरण कराएं; जांच ग्राम पंचायत या नगर निकाय और फिर ज़िला समिति करती है।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "pmfby",
+      "requires": [
+        "farmer"
+      ],
+      "name": {
+        "en": "PM Fasal Bima Yojana (crop insurance)",
+        "hi": "प्रधानमंत्री फ़सल बीमा योजना"
+      },
+      "aliases": [
+        "fasal bima",
+        "pmfby",
+        "crop insurance",
+        "fasal bima yojana",
+        "फसल बीमा",
+        "फ़सल बीमा",
+        "फसल बीमा योजना"
+      ],
+      "audience": [
+        "farmer"
+      ],
+      "needs": [
+        "insurance",
+        "crop_insurance"
+      ],
+      "min_age": null,
+      "max_age": null,
+      "gender": "any",
+      "source_url": "https://pmfby.gov.in",
+      "helpline": "14447",
+      "summary": {
+        "en": "Cheap crop insurance against drought, flood, pests and other natural losses.",
+        "hi": "सूखा, बाढ़, कीट जैसे प्राकृतिक नुकसान से फ़सल का सस्ता बीमा।"
+      },
+      "fields": {
+        "description": {
+          "en": "PM Fasal Bima Yojana is crop insurance that protects farmers against crop loss from natural disasters, pests and diseases.",
+          "hi": "प्रधानमंत्री फ़सल बीमा योजना फ़सल बीमा है, जो प्राकृतिक आपदा, कीट और बीमारी से फ़सल के नुकसान पर किसानों की रक्षा करती है।"
+        },
+        "eligibility": {
+          "en": "All farmers, including tenant farmers and sharecroppers, growing notified crops in notified areas. Joining is voluntary for both loanee and non-loanee farmers.",
+          "hi": "अधिसूचित इलाकों में अधिसूचित फ़सल उगाने वाले सभी किसान, किरायेदार और बटाईदार किसान भी। लोन वाले और बिना लोन वाले, दोनों किसानों के लिए जुड़ना स्वैच्छिक है।"
+        },
+        "benefits": {
+          "en": "Farmers pay a low premium of 2% for kharif crops, 1.5% for rabi crops and 5% for commercial and horticultural crops; the government pays the rest. It covers yield loss, prevented sowing, and local and post-harvest losses. Report a local loss within 72 hours.",
+          "hi": "किसान ख़रीफ़ फ़सल पर 2%, रबी पर 1.5% और व्यावसायिक या बागवानी फ़सल पर 5% प्रीमियम देते हैं; बाकी सरकार देती है। पैदावार के नुकसान, बुवाई न हो पाने, स्थानीय और कटाई के बाद के नुकसान पर बीमा मिलता है। स्थानीय नुकसान की सूचना 72 घंटे में दें।"
+        },
+        "application_process": {
+          "en": "Enrol before the season's cut-off date through your bank, a Common Service Centre, the PMFBY portal or the Crop Insurance app. Documents: Aadhaar, land records or tenancy proof, sowing certificate and bank details. Helpline: 14447.",
+          "hi": "सीज़न की आख़िरी तारीख़ से पहले बैंक, कॉमन सर्विस सेंटर, पीएमएफ़बीवाई पोर्टल या क्रॉप इंश्योरेंस ऐप से जुड़ें। कागज़: आधार, ज़मीन के कागज़ या बटाई का प्रमाण, बुवाई प्रमाण पत्र और बैंक की जानकारी। हेल्पलाइन: 14447।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "pm-svanidhi",
+      "requires": [
+        "street_vendor"
+      ],
+      "name": {
+        "en": "PM SVANidhi (street vendor loans)",
+        "hi": "पीएम स्वनिधि (रेहड़ी-पटरी वालों के लिए लोन)"
+      },
+      "aliases": [
+        "svanidhi",
+        "pm svanidhi",
+        "swanidhi",
+        "street vendor loan",
+        "rehdi loan",
+        "thela loan",
+        "स्वनिधि",
+        "पीएम स्वनिधि",
+        "रेहड़ी लोन",
+        "ठेला लोन"
+      ],
+      "audience": [
+        "street_vendor",
+        "urban"
+      ],
+      "needs": [
+        "loan",
+        "business"
+      ],
+      "min_age": 18,
+      "max_age": null,
+      "gender": "any",
+      "source_url": "https://pmsvanidhi.mohua.gov.in",
+      "helpline": "1800-11-1979",
+      "summary": {
+        "en": "Loans of ₹15,000, ₹25,000 and ₹50,000 for street vendors with interest subsidy.",
+        "hi": "रेहड़ी-पटरी वालों को ब्याज सब्सिडी के साथ ₹15,000, ₹25,000 और ₹50,000 के लोन।"
+      },
+      "fields": {
+        "description": {
+          "en": "PM SVANidhi gives small working-capital loans to street vendors, extended until March 2030.",
+          "hi": "पीएम स्वनिधि रेहड़ी-पटरी वालों को कारोबार के लिए छोटे लोन देती है; यह योजना मार्च 2030 तक बढ़ाई गई है।"
+        },
+        "eligibility": {
+          "en": "Street vendors in urban areas who have a vending certificate or ID from the urban local body, or a letter of recommendation from it.",
+          "hi": "शहरी इलाकों के रेहड़ी-पटरी वाले, जिनके पास नगर निकाय का वेंडिंग प्रमाण पत्र या पहचान पत्र, या उसका सिफ़ारिश पत्र हो।"
+        },
+        "benefits": {
+          "en": "Loans in three steps: ₹15,000, then ₹25,000, then ₹50,000, each after repaying the previous one. You get a 7% interest subsidy, cashback for digital payments, and a UPI-linked RuPay credit card after repaying the second loan.",
+          "hi": "तीन चरणों में लोन: ₹15,000, फिर ₹25,000, फिर ₹50,000, हर बार पिछला लोन चुकाने के बाद। 7% ब्याज सब्सिडी, डिजिटल भुगतान पर कैशबैक, और दूसरा लोन चुकाने पर यूपीआई से जुड़ा रुपे क्रेडिट कार्ड मिलता है।"
+        },
+        "application_process": {
+          "en": "Apply on the PM SVANidhi portal, at a Common Service Centre, or at a bank, with Aadhaar, a mobile number linked to Aadhaar, and your vending certificate or recommendation letter.",
+          "hi": "पीएम स्वनिधि पोर्टल, कॉमन सर्विस सेंटर या बैंक में आवेदन करें; आधार, आधार से जुड़ा मोबाइल नंबर और वेंडिंग प्रमाण पत्र या सिफ़ारिश पत्र साथ रखें।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "post-matric-sc",
+      "requires": [
+        "sc_st"
+      ],
+      "name": {
+        "en": "Post-Matric Scholarship for SC Students",
+        "hi": "अनुसूचित जाति छात्रों के लिए पोस्ट-मैट्रिक छात्रवृत्ति"
+      },
+      "aliases": [
+        "post matric scholarship",
+        "post-matric scholarship",
+        "sc scholarship",
+        "scholarship for sc",
+        "dalit scholarship",
+        "पोस्ट मैट्रिक",
+        "पोस्ट मैट्रिक छात्रवृत्ति",
+        "एससी छात्रवृत्ति"
+      ],
+      "audience": [
+        "student",
+        "sc_st"
+      ],
+      "needs": [
+        "education"
+      ],
+      "min_age": null,
+      "max_age": null,
+      "gender": "any",
+      "source_url": "https://scholarships.gov.in",
+      "helpline": "0120-6619540",
+      "summary": {
+        "en": "Fees and allowance for SC students from class 11 onwards (family income up to ₹2.5 lakh).",
+        "hi": "कक्षा 11 से आगे पढ़ने वाले एससी छात्रों को फ़ीस और भत्ता (परिवार की आय ₹2.5 लाख तक)।"
+      },
+      "fields": {
+        "description": {
+          "en": "The Post-Matric Scholarship helps Scheduled Caste students continue studies after class 10 by paying fees and giving an allowance.",
+          "hi": "पोस्ट-मैट्रिक छात्रवृत्ति अनुसूचित जाति के छात्रों को कक्षा 10 के बाद पढ़ाई जारी रखने के लिए फ़ीस और भत्ता देती है।"
+        },
+        "eligibility": {
+          "en": "Scheduled Caste students studying in class 11 or above, including diploma, graduation and post-graduation courses, whose family income is up to ₹2.5 lakh a year. The government has proposed raising this limit to ₹4.5 lakh, so check the current limit on the scholarship portal.",
+          "hi": "कक्षा 11 या उससे आगे, डिप्लोमा, स्नातक और स्नातकोत्तर में पढ़ने वाले अनुसूचित जाति के छात्र, जिनके परिवार की सालाना आय ₹2.5 लाख तक हो। सरकार ने यह सीमा ₹4.5 लाख करने का प्रस्ताव रखा है, इसलिए छात्रवृत्ति पोर्टल पर मौजूदा सीमा देख लें।"
+        },
+        "benefits": {
+          "en": "Compulsory non-refundable fees are paid, and students get a yearly academic allowance; the amount depends on the course.",
+          "hi": "ज़रूरी और न लौटने वाली फ़ीस का भुगतान होता है, और छात्रों को सालाना शैक्षिक भत्ता मिलता है; रकम कोर्स पर निर्भर है।"
+        },
+        "application_process": {
+          "en": "Apply on the National Scholarship Portal or your state's scholarship portal within the deadline. Documents: caste certificate, income certificate, previous marksheet, fee receipt, Aadhaar and bank account details.",
+          "hi": "तय तारीख़ से पहले राष्ट्रीय छात्रवृत्ति पोर्टल या अपने राज्य के छात्रवृत्ति पोर्टल पर आवेदन करें। कागज़: जाति प्रमाण पत्र, आय प्रमाण पत्र, पिछली मार्कशीट, फ़ीस की रसीद, आधार और बैंक खाते की जानकारी।"
+        }
+      },
+      "review": [
+        "Income limit ₹2.5 lakh may be raised to ₹4.5 lakh from 2026-27 (proposed)."
+      ],
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "nfsa-ration",
+      "name": {
+        "en": "Free Ration (NFSA / PM Garib Kalyan Anna Yojana)",
+        "hi": "मुफ़्त राशन (राष्ट्रीय खाद्य सुरक्षा / पीएम गरीब कल्याण अन्न योजना)"
+      },
+      "aliases": [
+        "ration card",
+        "free ration",
+        "nfsa",
+        "pmgkay",
+        "garib kalyan anna",
+        "antyodaya",
+        "one nation one ration card",
+        "राशन कार्ड",
+        "मुफ्त राशन",
+        "मुफ़्त राशन",
+        "राशन",
+        "अंत्योदय",
+        "गरीब कल्याण अन्न"
+      ],
+      "audience": [
+        "poor",
+        "everyone"
+      ],
+      "needs": [
+        "food"
+      ],
+      "min_age": null,
+      "max_age": null,
+      "gender": "any",
+      "source_url": "https://nfsa.gov.in",
+      "helpline": "1967",
+      "summary": {
+        "en": "Free foodgrains every month for ration card holders.",
+        "hi": "राशन कार्ड धारकों को हर महीने मुफ़्त अनाज।"
+      },
+      "fields": {
+        "description": {
+          "en": "Under the National Food Security Act and PM Garib Kalyan Anna Yojana, poor families with a ration card get free foodgrains every month.",
+          "hi": "राष्ट्रीय खाद्य सुरक्षा कानून और पीएम गरीब कल्याण अन्न योजना में राशन कार्ड वाले गरीब परिवारों को हर महीने मुफ़्त अनाज मिलता है।"
+        },
+        "eligibility": {
+          "en": "Families identified by the state government as Priority Households or Antyodaya Anna Yojana households, based on state criteria.",
+          "hi": "राज्य सरकार द्वारा अपने नियमों के आधार पर चुने गए प्राथमिकता वाले परिवार या अंत्योदय अन्न योजना वाले परिवार।"
+        },
+        "benefits": {
+          "en": "Priority households get 5 kg of foodgrains per person per month free, and Antyodaya households get 35 kg per family per month free; free grain has been extended until December 2028. With One Nation One Ration Card you can take ration from any ration shop in India.",
+          "hi": "प्राथमिकता वाले परिवारों को हर व्यक्ति 5 किलो और अंत्योदय परिवारों को हर परिवार 35 किलो अनाज हर महीने मुफ़्त मिलता है; मुफ़्त अनाज दिसंबर 2028 तक बढ़ाया गया है। एक देश एक राशन कार्ड से देश की किसी भी राशन दुकान से राशन ले सकते हैं।"
+        },
+        "application_process": {
+          "en": "Apply for a ration card at your state's food and civil supplies department, its online portal, or through the block or municipal office. Documents: Aadhaar of family members, address proof, income proof and a photo. Helpline: 1967.",
+          "hi": "अपने राज्य के खाद्य एवं नागरिक आपूर्ति विभाग, उसके ऑनलाइन पोर्टल, या ब्लॉक या नगर पालिका कार्यालय से राशन कार्ड के लिए आवेदन करें। कागज़: परिवार के सदस्यों का आधार, पते और आय का प्रमाण, और फ़ोटो। हेल्पलाइन: 1967।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "pm-surya-ghar",
+      "name": {
+        "en": "PM Surya Ghar Muft Bijli Yojana (rooftop solar)",
+        "hi": "पीएम सूर्य घर मुफ़्त बिजली योजना"
+      },
+      "aliases": [
+        "surya ghar",
+        "pm surya ghar",
+        "rooftop solar",
+        "solar subsidy",
+        "muft bijli",
+        "free electricity",
+        "सूर्य घर",
+        "मुफ्त बिजली",
+        "मुफ़्त बिजली",
+        "सोलर",
+        "सोलर सब्सिडी"
+      ],
+      "audience": [
+        "everyone"
+      ],
+      "needs": [
+        "electricity"
+      ],
+      "min_age": null,
+      "max_age": null,
+      "gender": "any",
+      "source_url": "https://pmsuryaghar.gov.in",
+      "helpline": "15555",
+      "summary": {
+        "en": "Up to ₹78,000 subsidy for rooftop solar; up to 300 units free a month.",
+        "hi": "छत पर सोलर के लिए ₹78,000 तक सब्सिडी; हर महीने 300 यूनिट तक मुफ़्त बिजली।"
+      },
+      "fields": {
+        "description": {
+          "en": "PM Surya Ghar Muft Bijli Yojana gives a subsidy to households for installing rooftop solar panels, so they can get free electricity.",
+          "hi": "पीएम सूर्य घर मुफ़्त बिजली योजना घरों को छत पर सोलर पैनल लगाने के लिए सब्सिडी देती है, ताकि उन्हें मुफ़्त बिजली मिल सके।"
+        },
+        "eligibility": {
+          "en": "Indian households that own a house with a suitable roof and have a valid electricity connection, and have not taken any other subsidy for solar panels.",
+          "hi": "भारतीय परिवार जिनके पास सोलर लायक छत वाला अपना घर और वैध बिजली कनेक्शन हो, और जिन्होंने सोलर पैनल के लिए कोई दूसरी सब्सिडी न ली हो।"
+        },
+        "benefits": {
+          "en": "A subsidy of ₹30,000 per kW for the first 2 kW and ₹18,000 for the third kW, up to ₹78,000 in total. A 3 kW system can give up to about 300 units of free electricity a month, depending on sunlight. Some states add their own subsidy, and low-interest loans are available.",
+          "hi": "पहले 2 किलोवाट पर ₹30,000 प्रति किलोवाट और तीसरे किलोवाट पर ₹18,000, कुल ₹78,000 तक की सब्सिडी। 3 किलोवाट का सिस्टम धूप के हिसाब से हर महीने लगभग 300 यूनिट तक मुफ़्त बिजली दे सकता है। कुछ राज्य अपनी सब्सिडी भी जोड़ते हैं, और कम ब्याज पर लोन भी मिलता है।"
+        },
+        "application_process": {
+          "en": "Register on the PM Surya Ghar portal with your electricity bill details, choose a registered vendor, and after installation and inspection the subsidy comes to your bank account. Helpline: 15555.",
+          "hi": "बिजली बिल की जानकारी के साथ पीएम सूर्य घर पोर्टल पर पंजीकरण करें, पंजीकृत वेंडर चुनें, और लगने और जांच के बाद सब्सिडी आपके बैंक खाते में आती है। हेल्पलाइन: 15555।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "stand-up-india",
+      "requires": [
+        "sc_st",
+        "woman"
+      ],
+      "name": {
+        "en": "Stand-Up India",
+        "hi": "स्टैंड-अप इंडिया"
+      },
+      "aliases": [
+        "stand up india",
+        "standup india",
+        "stand-up india",
+        "स्टैंड अप इंडिया",
+        "स्टैंडअप इंडिया"
+      ],
+      "audience": [
+        "entrepreneur",
+        "woman",
+        "sc_st"
+      ],
+      "needs": [
+        "loan",
+        "business"
+      ],
+      "min_age": 18,
+      "max_age": null,
+      "gender": "any",
+      "source_url": "https://www.standupmitra.in",
+      "helpline": null,
+      "summary": {
+        "en": "Bank loans of ₹10 lakh to ₹1 crore for SC/ST and women starting a new business.",
+        "hi": "नया व्यापार शुरू करने वाले एससी-एसटी और महिलाओं को ₹10 लाख से ₹1 करोड़ तक का बैंक लोन।"
+      },
+      "fields": {
+        "description": {
+          "en": "Stand-Up India helps Scheduled Caste, Scheduled Tribe and women entrepreneurs get bank loans to start a new business. It has been extended until March 2031.",
+          "hi": "स्टैंड-अप इंडिया अनुसूचित जाति, जनजाति और महिला उद्यमियों को नया व्यापार शुरू करने के लिए बैंक लोन दिलाने में मदद करती है। यह योजना मार्च 2031 तक बढ़ा दी गई है।"
+        },
+        "eligibility": {
+          "en": "SC or ST persons and women aged 18 or above starting a new (first-time) business in manufacturing, services, trading or farming-allied activities. For companies or firms, at least 51% must be owned by an SC, ST or woman entrepreneur. The borrower should not be a defaulter.",
+          "hi": "18 साल या उससे बड़े एससी-एसटी व्यक्ति और महिलाएं, जो उत्पादन, सेवा, व्यापार या खेती से जुड़े काम में पहली बार नया व्यापार शुरू कर रहे हों। कंपनी या फ़र्म में कम से कम 51% हिस्सा एससी, एसटी या महिला उद्यमी का होना चाहिए। आवेदक किसी लोन का डिफ़ॉल्टर न हो।"
+        },
+        "benefits": {
+          "en": "Bank loans from ₹10 lakh to ₹1 crore covering up to 85% of the project cost, repayable over up to 7 years, with handholding support.",
+          "hi": "₹10 लाख से ₹1 करोड़ तक का बैंक लोन, परियोजना लागत का 85% तक, 7 साल तक में चुकाने की सुविधा और मार्गदर्शन के साथ।"
+        },
+        "application_process": {
+          "en": "Apply on the Stand-Up Mitra portal or directly at a bank branch. Documents: ID and address proof, caste certificate if applicable, project report, and business premises papers.",
+          "hi": "स्टैंड-अप मित्र पोर्टल पर या सीधे बैंक शाखा में आवेदन करें। कागज़: पहचान और पते का प्रमाण, ज़रूरत हो तो जाति प्रमाण पत्र, परियोजना रिपोर्ट और व्यापार की जगह के कागज़।"
+        }
+      },
+      "checked": "2026-11-23"
+    },
+    {
+      "id": "pmkvy",
+      "name": {
+        "en": "PM Kaushal Vikas Yojana (skill training)",
+        "hi": "प्रधानमंत्री कौशल विकास योजना"
+      },
+      "aliases": [
+        "pmkvy",
+        "kaushal vikas",
+        "kaushal vikas yojana",
+        "skill india",
+        "skill training",
+        "कौशल विकास",
+        "कौशल विकास योजना",
+        "स्किल इंडिया"
+      ],
+      "audience": [
+        "youth",
+        "student"
+      ],
+      "needs": [
+        "skills",
+        "employment"
+      ],
+      "min_age": 15,
+      "max_age": 59,
+      "gender": "any",
+      "source_url": "https://www.skillindiadigital.gov.in",
+      "helpline": "08800055555",
+      "summary": {
+        "en": "Free short-term job skill training with certificate for youth.",
+        "hi": "युवाओं को प्रमाण पत्र के साथ मुफ़्त रोज़गार कौशल प्रशिक्षण।"
+      },
+      "fields": {
+        "description": {
+          "en": "PM Kaushal Vikas Yojana gives free short-term skill training and certification so young people can get jobs or start their own work.",
+          "hi": "प्रधानमंत्री कौशल विकास योजना युवाओं को मुफ़्त अल्पकालिक कौशल प्रशिक्षण और प्रमाण पत्र देती है, ताकि उन्हें नौकरी मिले या वे अपना काम शुरू कर सकें।"
+        },
+        "eligibility": {
+          "en": "Indian youth aged 15 to 59, including school or college dropouts and unemployed people. Some short-term courses accept only ages 15 to 45 or have their own education requirements, so check the course on the Skill India Digital portal.",
+          "hi": "15 से 59 साल के भारतीय युवा, जिनमें पढ़ाई छोड़ चुके और बेरोज़गार लोग भी शामिल हैं। कुछ अल्पकालिक कोर्स सिर्फ़ 15 से 45 साल वालों के लिए हैं या उनकी अपनी पढ़ाई की शर्तें हैं, इसलिए स्किल इंडिया डिजिटल पोर्टल पर कोर्स देख लें।"
+        },
+        "benefits": {
+          "en": "Free training in job skills at accredited centres, a government-recognised certificate, and help with job placement. People with existing skills can get them certified through Recognition of Prior Learning.",
+          "hi": "मान्यता प्राप्त केंद्रों पर मुफ़्त कौशल प्रशिक्षण, सरकार से मान्य प्रमाण पत्र, और नौकरी दिलाने में मदद। जिनके पास पहले से हुनर है, वे पूर्व-शिक्षा की मान्यता से प्रमाण पत्र पा सकते हैं।"
+        },
+        "application_process": {
+          "en": "Register on the Skill India Digital portal or visit a nearby PMKVY training centre with your Aadhaar and educational documents.",
+          "hi": "स्किल इंडिया डिजिटल पोर्टल पर पंजीकरण करें या आधार और पढ़ाई के कागज़ लेकर नज़दीकी पीएमकेवीवाई प्रशिक्षण केंद्र जाएं।"
+        }
+      },
+      "checked": "2026-11-23"
+    }
+  ]
+}

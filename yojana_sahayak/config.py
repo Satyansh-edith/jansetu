@@ -1,7 +1,6 @@
-"""Centralized configuration for all pipeline components."""
+"""Centralized configuration. Everything here is side-effect free at import time."""
 
 import os
-import warnings as _warnings
 from pathlib import Path
 
 # Load .env if present (no-op when python-dotenv is absent)
@@ -11,9 +10,30 @@ try:
 except ImportError:
     pass
 
+
+def _env(name: str, default: str) -> str:
+    return os.environ.get(name, default)
+
+
+def _env_bool(name: str, default: bool) -> bool:
+    return _env(name, str(default)).strip().lower() in ("1", "true", "yes", "on")
+
+
 # ── Paths ─────────────────────────────────────────────────────────────────────
 PROJECT_ROOT = Path(__file__).parent.parent
-DATA_DIR = PROJECT_ROOT / "data"
+DATA_DIR = Path(_env("YS_DATA_DIR", str(PROJECT_ROOT / "data")))
+
+KB_PATH = str(DATA_DIR / "schemes_kb.json")
+# Long-tail facts (scraped corpus). Both files are optional; git-ignored.
+LONGTAIL_PATHS = [str(DATA_DIR / "train_clean.jsonl"), str(DATA_DIR / "eval_clean.jsonl")]
+# The current scraped corpus is too noisy to answer from (misaligned fields,
+# UI fragments; see DEVELOPMENT.md), so it is OFF by default. Re-extract
+# the data (data_pipeline/extract.py) and re-run the quality report before
+# enabling: YS_ENABLE_LONGTAIL=1.
+ENABLE_LONGTAIL = _env_bool("YS_ENABLE_LONGTAIL", False)
+INDEX_CACHE_DIR = Path(_env("YS_INDEX_CACHE", str(DATA_DIR / ".index_cache")))
+FEEDBACK_PATH = Path(_env("YS_FEEDBACK_PATH", str(DATA_DIR / "feedback" / "feedback.jsonl")))
+GOLDEN_PATH = str(PROJECT_ROOT / "eval" / "golden.jsonl")
 
 # ── HuggingFace ───────────────────────────────────────────────────────────────
 HF_USERNAME = "Subh24ai"
@@ -21,39 +41,53 @@ HF_DATASET = f"{HF_USERNAME}/yojana-sahayak-instruct"
 HF_MODEL_MERGED = f"{HF_USERNAME}/yojana-sahayak-qwen2.5-1.5b-merged"
 HF_MODEL_QLORA = f"{HF_USERNAME}/yojana-sahayak-qwen2.5-1.5b-qlora"
 BASE_MODEL = "Qwen/Qwen2.5-1.5B-Instruct"
+LOCAL_MLX_DIR = PROJECT_ROOT / "mlx-yojana"
 
-# MLX model for inference — 3-tier priority:
-#   1. mlx-yojana/  (local 4-bit, fully offline, fastest)
-#   2. HF merged model (first-run download ~1 GB)
-#   3. Base model fallback (no fine-tuning — quality degrades noticeably)
-_LOCAL_MLX = str(PROJECT_ROOT / "mlx-yojana")
 
-if os.path.isdir(_LOCAL_MLX):
-    MLX_MODEL = _LOCAL_MLX
-else:
-    MLX_MODEL = f"{HF_USERNAME}/yojana-sahayak-qwen2.5-1.5b-merged"
-    _warnings.warn(
-        f"Local MLX model not found at '{_LOCAL_MLX}'. "
-        f"Using HuggingFace model '{MLX_MODEL}' (requires first-run download ~1 GB). "
-        f"For fully offline use, run: python scripts/setup_mlx_model.py",
-        stacklevel=2,
-    )
+def resolve_mlx_model() -> str:
+    """Local 4-bit MLX model if converted, else the HF merged model (downloads once)."""
+    return str(LOCAL_MLX_DIR) if LOCAL_MLX_DIR.is_dir() else HF_MODEL_MERGED
+
 
 # ── ASR ───────────────────────────────────────────────────────────────────────
-WHISPER_MODEL = "mlx-community/whisper-large-v3-turbo"
+# Backend: "auto" (MLX on Apple Silicon, faster-whisper elsewhere), "mlx", "faster-whisper".
+ASR_BACKEND = _env("YS_ASR_BACKEND", "auto")
+WHISPER_MODEL = _env("YS_WHISPER_MODEL", "mlx-community/whisper-large-v3-turbo")
+FASTER_WHISPER_MODEL = _env("YS_FASTER_WHISPER_MODEL", "small")
+ASR_LANGUAGES = ("hi", "en")       # anything else detected (e.g. Urdu) → re-run as Hindi
 SAMPLE_RATE = 16000
 RECORD_DURATION_SEC = 6
 
-# ── RAG ───────────────────────────────────────────────────────────────────────
+# ── TTS ───────────────────────────────────────────────────────────────────────
+# Backend: "auto" (macOS say → espeak-ng → none), "say", "espeak", "none".
+TTS_BACKEND = _env("YS_TTS_BACKEND", "auto")
+TTS_KEEP_FILES = 50                 # rolling cache of generated audio files
+
+# ── Retrieval ─────────────────────────────────────────────────────────────────
 EMBEDDING_MODEL = "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2"
 RAG_TOP_K = 3
-RAG_MIN_SCORE = 0.40        # multilingual MiniLM scores low cross-script (Hindi↔Hinglish)
-RAG_MIN_SCORE_NAMED = 0.35  # even lower for exact scheme name matches
+# Cosine thresholds for accepting a semantic match as "about a scheme".
+# Multilingual MiniLM scores Devanagari queries lower, hence two thresholds.
+# Calibrated on eval/golden.jsonl — re-run `python -m yojana_sahayak.evaluate`
+# after changing them.
+RELEVANCE_MIN_LATIN = 0.55
+RELEVANCE_MIN_DEVANAGARI = 0.45
+# Below these, a query with scheme-domain words gets a clarifying question
+# instead of a refusal.
+CLARIFY_MIN = 0.30
 
-TRAIN_CLEAN_PATH = str(DATA_DIR / "train_clean.jsonl")
-CORE_SCHEMES_PATH = str(DATA_DIR / "core_schemes.jsonl")
+# ── Conversation ──────────────────────────────────────────────────────────────
+MAX_HISTORY_TURNS = 5
+MAX_COMPARE_SCHEMES = 3
+MAX_DISCOVERY_RESULTS = 5
 
-# ── LLM ───────────────────────────────────────────────────────────────────────
+# ── Optional LLM phrasing (long-tail facts only) ──────────────────────────────
+# Curated KB answers never go through the model. The fine-tuned 1.5B model is
+# prone to looping, so it is off by default; when on, it only rephrases
+# long-tail facts and falls back to the fact on degenerate output.
+USE_LLM_GENERATION = _env_bool("YS_USE_LLM", False)
+LLM_MAX_TOKENS = 120
+LLM_TEMPERATURE = 0.0
 SYSTEM_PROMPT = (
     "You are Yojana Sahayak, a helpful assistant for Indian government welfare schemes. "
     "Rules:\n"
@@ -64,134 +98,27 @@ SYSTEM_PROMPT = (
     "'Mujhe is baare mein specific jankari nahi hai.' Do NOT guess or make up information.\n"
     "5. Never output lists, bullet points, or step numbers. Plain sentences only."
 )
-MAX_HISTORY_TURNS = 5
-LLM_MAX_TOKENS = 120
-LLM_TEMPERATURE = 0.0
 
-# ── Scheme Aliases (for query expansion) ──────────────────────────────────────
-SCHEME_ALIASES = {
-    # Roman / Hinglish
-    "pm kisan":     "Pradhan Mantri Kisan Samman Nidhi",
-    "pm awas":      "PM Awas Yojana",
-    "ayushman":     "Ayushman Bharat PM-JAY",
-    "ujjwala":      "PM Ujjwala Yojana",
-    "mudra":        "Pradhan Mantri Mudra Yojana",
-    "mnrega":       "Mahatma Gandhi National Rural Employment Guarantee",
-    "mgnrega":      "Mahatma Gandhi National Rural Employment Guarantee",
-    "sukanya":      "Sukanya Samriddhi Yojana",
-    "atal pension": "Atal Pension Yojana",
-    "pmkvy":        "Pradhan Mantri Kaushal Vikas Yojana",
-    # Devanagari — so Hindi queries trigger the named-scheme search path
-    "पीएम किसान":   "Pradhan Mantri Kisan Samman Nidhi",
-    "प्रधान मंत्री किसान": "Pradhan Mantri Kisan Samman Nidhi",
-    "आयुष्मान":     "Ayushman Bharat PM-JAY",
-    "उज्ज्वला":     "PM Ujjwala Yojana",
-    "मुद्रा":        "Pradhan Mantri Mudra Yojana",
-    "मनरेगा":       "Mahatma Gandhi National Rural Employment Guarantee",
-    "सुकन्या":      "Sukanya Samriddhi Yojana",
-    "अटल पेंशन":   "Atal Pension Yojana",
-    "पीएम आवास":   "PM Awas Yojana",
-}
+# ── Web UI ────────────────────────────────────────────────────────────────────
+GRADIO_SERVER_NAME = _env("GRADIO_SERVER_NAME", "127.0.0.1")
+GRADIO_SERVER_PORT = int(_env("GRADIO_SERVER_PORT", "7860"))
 
-# ── LLM output noise markers (web-scraping artifacts the model may hallucinate) ─
-NOISE_MARKERS = (
+# ── Data-quality markers ──────────────────────────────────────────────────────
+# Web-scrape / navigation artifacts. Any text containing one is rejected from
+# the index (never truncated-and-kept).
+SCRAPE_MARKERS = (
     "sEligibility", "Application ProcessDocuments Required",
     "Frequently Asked Questions", "Sources And References",
-    "Something went wrong", "Was this helpful",
-    "Are you sure", "sign out", "CancelSign", "Sign OutEng",
-    "NowDocuments Required", "\xef\xbb\xbf",
-    # Hallucination transition phrases
-    "इस प्रकार,", "Is prakar,", "Hamaare eligibility",
-    "hamaare eligibility", "Additional eligibility",
-    # Fine-tune noise artifacts observed in model output
-    "उप-संस्करण", "यहाँ दिखाया गया", "उन्हें देखना और चुनना",
-    "विश्वसनीयताओं", "उप-सेवान", "फॉलो करना और उन्हें",
-    "कार्यक्रम: और", "असलेले", "इन दो प्राचीन", "प्राचीन व्यक्ति",
-    "इन दो", "अनुसार इन",
+    "Something went wrong", "Was this helpful", "Are you sure",
+    "sign out", "Sign Out", "CancelSign", "Sign OutEng", "NowDocuments Required",
+    "NowCheck", "Check Eligibility", "Apply Now", "﻿",
 )
 
-# ── ASR Corrections ───────────────────────────────────────────────────────────
-ASR_CORRECTIONS = {
-    # Devanagari scheme name errors
-    "आइसमान":      "आयुष्मान",
-    "आइश्मान":     "आयुष्मान",
-    "पीम":          "पीएम",
-    "पी-म":         "पीएम",
-    "पी-एम":        "पीएम",
-    "पी एम":        "पीएम",
-    "प्यांकिसान":   "पीएम किसान",
-    "प्यांकिसन":    "पीएम किसान",
-    # Common word misheard errors
-    "इलेजवल":      "एलिजिबल",
-    "फिरीक":        "फ्री",
-    "ऐस कनेक्शन":  "गैस कनेक्शन",
-    "ऐस":           "गैस",
-    "निलेज":        "जानकारी",
-    "बलाएं":        "बताएं",
-    "अपलाई":       "अप्लाई",
-    "डाकुमेंट्स":  "डॉक्यूमेंट्स",
-    # Scheme name errors
-    "उज्जुला":     "उज्ज्वला",
-    # Roman script errors
-    "pm kisaan":    "PM Kisan",
-    "ayushmann":    "Ayushman",
-    "ujwala":       "Ujjwala",
-    "mudhra":       "Mudra",
-
-    # ── NEW: Common Hindi word errors observed from Whisper ──
-    "किसानी":       "किसान",
-    "किसन":         "किसान",
-    "होजना":        "योजना",
-    "योजाना":       "योजना",
-    "योजन":         "योजना",
-    "यौजना":        "योजना",
-    "जोजना":        "योजना",
-    "लिजवल":        "एलिजिबल",
-    "एलिजबल":       "एलिजिबल",
-    "इलिजिबल":      "एलिजिबल",
-    "ईलिजिबल":      "एलिजिबल",
-    "एलिजबिल":      "एलिजिबल",
-    "ओने":           "कौन",
-    "काऊन":          "कौन",
-    "कोन":           "कौन",
-
-    # ── NEW: Scheme name Devanagari errors ──
-    "आवस":           "आवास",
-    "आवाज":          "आवास",
-    "मुद्रां":        "मुद्रा",
-    "सुक्न्या":      "सुकन्या",
-    "कौशल":          "कौशल",
-    "प्रधान मंत्री": "पीएम",
-
-    # ── NEW: Common Hindi verb/word errors ──
-    "बतएं":          "बताएं",
-    "बतये":          "बताइए",
-    "बतइए":          "बताइए",
-    "मिलगा":         "मिलेगा",
-    "मिलेगी":        "मिलेगा",
-    "केसे":          "कैसे",
-    "केस":           "कैसे",
-    "किसी":          "किसे",
-    "आवदन":          "आवेदन",
-    "आबेदन":         "आवेदन",
-    "फायदा":         "फायदा",
-    "दस्तवेज़":      "डॉक्यूमेंट्स",
-    "जरूरी":         "ज़रूरी",
-    "पात्रता":       "पात्रता",
-    "प्रात्रता":     "पात्रता",
-
-    # ── NEW: Roman/English scheme errors ──
-    "pm kissan":     "PM Kisan",
-    "pm kisson":     "PM Kisan",
-    "ayushman":      "Ayushman",
-    "ayusman":       "Ayushman",
-    "aayushman":     "Ayushman",
-    "ujjawala":      "Ujjwala",
-    "ujwalla":       "Ujjwala",
-    "mudraa":        "Mudra",
-    "sukannya":      "Sukanya",
-    "elegible":      "eligible",
-    "elligible":     "eligible",
-    "yojana":        "Yojana",
-    "yojna":         "Yojana",
-}
+# Phrases the fine-tuned model hallucinates. Applied ONLY to model output,
+# never to curated or retrieved facts (several are ordinary Hindi phrases).
+LLM_NOISE_MARKERS = (
+    "इस प्रकार,", "Is prakar,", "Hamaare eligibility", "hamaare eligibility",
+    "Additional eligibility", "उप-संस्करण", "यहाँ दिखाया गया", "उन्हें देखना और चुनना",
+    "विश्वसनीयताओं", "उप-सेवान", "फॉलो करना और उन्हें", "कार्यक्रम: और", "असलेले",
+    "इन दो प्राचीन", "प्राचीन व्यक्ति",
+)
