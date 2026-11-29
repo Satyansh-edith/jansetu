@@ -39,7 +39,7 @@ flowchart TD
     U["🗣️ Citizen<br/>Hindi · Hinglish · English"] --> W["🖥️ Web app / ⌨️ CLI"]
     AG["🤖 AI agent (Claude, Cursor…)"] --> MCP["🔧 MCP server<br/>5 tools · stdio"]
 
-    W -->|voice| ASR["🎙️ Whisper (offline)<br/>MLX on Mac · faster-whisper on Linux<br/>auto language: hi/en"]
+    W -->|voice| ASR["🎙️ Whisper (offline)<br/>MLX on Mac · faster-whisper on Linux/Windows<br/>auto language: hi/en"]
     W -->|text| RW
     ASR --> RW["✏️ ASR correction<br/>whole-word only"]
     RW --> R{"🧭 Router"}
@@ -99,18 +99,19 @@ TTS adds ~0.8 s on macOS.
 ## Install & run
 
 ### Prerequisites
-| | macOS (recommended) | Linux / Windows |
-|---|---|---|
-| Hardware | Apple Silicon (M1–M4), 8 GB RAM | any x86-64/ARM, 8 GB RAM |
-| Python | 3.10 – 3.12 (3.11 tested) | 3.10 – 3.12 |
-| System tools | `brew install ffmpeg` | `apt install ffmpeg espeak-ng` |
-| Disk | ~3 GB (Python packages + ~1.6 GB of models) | ~3 GB |
-| Internet | only for the one-time setup | only for the one-time setup |
+| | macOS | Linux | Windows |
+|---|---|---|---|
+| Hardware | Apple Silicon, 8 GB RAM | x86-64, 8 GB RAM | Windows 10/11 x64, 8 GB RAM |
+| Python | 3.11 recommended | 3.11 recommended | **64-bit Python 3.11** |
+| System tools | `brew install ffmpeg` | `sudo apt install ffmpeg espeak-ng` | FFmpeg + optional eSpeak NG (see below) |
+| Internet | Required for initial model download | Required for initial model download | Required for initial model download |
+
+Allow several GB of disk space for packages and models. GPU/CUDA is not required for the CPU setup.
 
 ### First-time setup — macOS (Apple Silicon)
 ```bash
-git clone https://github.com/Subh24ai/yojana-sahayak-assistant.git
-cd yojana-sahayak-assistant
+git clone https://github.com/Satyansh-edith/jansetu.git
+cd jansetu
 python3.11 -m venv .v2env
 source .v2env/bin/activate
 pip install -e ".[all,mac]"        # app + web UI + MCP + tests + Apple speech models
@@ -119,20 +120,55 @@ yojana-cli --doctor --fix          # downloads the models once, then checks ever
 If the doctor flags the Hindi voice: System Settings → Accessibility → Spoken Content →
 System Voice → Manage Voices → tick **Hindi (Lekha)** and **English (India) (Rishi)**.
 
-### First-time setup — Linux / Windows
+### First-time setup — Linux
 ```bash
-git clone https://github.com/Subh24ai/yojana-sahayak-assistant.git
-cd yojana-sahayak-assistant
+git clone https://github.com/Satyansh-edith/jansetu.git
+cd jansetu
 python3 -m venv .v2env
-source .v2env/bin/activate          # Windows: .v2env\Scripts\activate
+source .v2env/bin/activate
 pip install -e ".[all,cpu]"         # faster-whisper instead of MLX
-sudo apt install ffmpeg espeak-ng   # Linux speech output (Windows: install espeak-ng manually)
+sudo apt install ffmpeg espeak-ng
 yojana-cli --doctor --fix
 ```
 
-### Every time you run it
+### First-time setup — Windows (PowerShell)
+Install [Git for Windows](https://git-scm.com/download/win) and [Python 3.11 x64](https://www.python.org/downloads/windows/).
+Run these commands in PowerShell. Calling the virtual environment's Python directly avoids activation-policy changes:
+
+```powershell
+git clone https://github.com/Satyansh-edith/jansetu.git
+cd jansetu
+py -3.11 -m venv .v2env
+.\.v2env\Scripts\python.exe -m pip install --upgrade pip
+.\.v2env\Scripts\python.exe -m pip install -e ".[all,cpu,mic]"
+.\.v2env\Scripts\python.exe -m yojana_sahayak.cli --doctor --fix
+.\.v2env\Scripts\python.exe -m yojana_sahayak.cli --gradio
+```
+
+- Install a Windows build of [FFmpeg](https://ffmpeg.org/download.html#build-windows), add its `bin` folder to your user PATH, and reopen PowerShell. Check `ffmpeg -version` and `ffprobe -version`. These support browser audio conversion.
+- For spoken Hindi/English answers, install the x64 MSI from [eSpeak NG releases](https://github.com/espeak-ng/espeak-ng/releases). JanSetu detects it on PATH or in the standard `Program Files\eSpeak NG` directory. Without it, answers still appear as text.
+- Accept your browser's microphone permission for `http://127.0.0.1:7860`. If recording fails, enable microphone access for desktop apps in Windows Settings → Privacy & security → Microphone.
+- The first run downloads multilingual search and Whisper models. Subsequent runs use their local cache. Python dependencies use the CPU backend; do not install the Apple-only `mac` extra on Windows.
+- CLI voice mode uses the `mic` extra above. To use it, replace `--gradio` with `--voice`. WAV playback uses Windows' built-in sound API.
+
+To start again from the project folder:
+
+```powershell
+.\.v2env\Scripts\python.exe -m yojana_sahayak.cli --gradio
+```
+
+To test on Windows:
+
+```powershell
+.\.v2env\Scripts\python.exe -m pytest tests/ -q
+.\.v2env\Scripts\python.exe -m ruff check yojana_sahayak tests
+```
+
+The [Windows compatibility workflow](.github/workflows/windows.yml) installs the CPU dependencies, runs the full suite, builds the UI, and checks speech-model loading on a native Windows runner. A successful run does not replace testing your physical microphone/speakers.
+
+### Every time you run it — macOS / Linux
 ```bash
-cd yojana-sahayak-assistant
+cd jansetu
 source .v2env/bin/activate
 yojana-cli --gradio                 # wait for "✓ ready … offline mode", then open the link
 ```

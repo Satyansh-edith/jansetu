@@ -75,8 +75,9 @@ class YojanaPipeline:
             try:
                 from yojana_sahayak.asr.whisper import transcribe
                 with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
-                    sf.write(tmp.name, np.zeros(16000, dtype="float32"), 16000)
+                    pass  # Close the handle before a library opens it on Windows.
                 try:
+                    sf.write(tmp.name, np.zeros(16000, dtype="float32"), 16000)
                     transcribe(tmp.name, language="hi", check_speech=False)  # loads the model
                 finally:
                     os.unlink(tmp.name)

@@ -3,7 +3,7 @@ Offline text-to-speech, best-effort.
 
 Backends (``YS_TTS_BACKEND``, default ``auto``):
   * ``say``    — macOS system voices: Lekha (hi-IN) for Hindi, Rishi (en-IN) for English
-  * ``espeak`` — espeak-ng on Linux/Docker (voices ``hi`` and ``en-in``)
+  * ``espeak`` — espeak-ng on Linux/Windows/Docker (voices ``hi`` and ``en-in``)
   * ``none``   — no audio
 
 ``synthesize`` never raises: if speech fails, the caller still shows the text
@@ -14,9 +14,11 @@ answer. Generated files live in one temp folder that keeps only the newest
 from __future__ import annotations
 
 import logging
+import os
 import re
 import shutil
 import subprocess
+import sys
 import tempfile
 import uuid
 from functools import lru_cache
@@ -43,11 +45,25 @@ def detect_language(text: str) -> str:
 def backend() -> str:
     if TTS_BACKEND != "auto":
         return TTS_BACKEND
-    if shutil.which("say"):
+    if sys.platform == "darwin" and shutil.which("say"):
         return "say"
-    if shutil.which("espeak-ng") or shutil.which("espeak"):
+    if _espeak_executable():
         return "espeak"
     return "none"
+
+
+def _espeak_executable() -> str | None:
+    executable = shutil.which("espeak-ng") or shutil.which("espeak")
+    if executable:
+        return executable
+    if sys.platform == "win32":
+        for variable in ("ProgramW6432", "ProgramFiles", "ProgramFiles(x86)"):
+            root = os.environ.get(variable)
+            if root:
+                candidate = Path(root) / "eSpeak NG" / "espeak-ng.exe"
+                if candidate.is_file():
+                    return str(candidate)
+    return None
 
 
 @lru_cache(maxsize=4)
@@ -92,7 +108,9 @@ def synthesize(text: str, lang: str | None = None,
             # "--" stops option parsing so text starting with "-" is spoken, not parsed.
             cmd += ["--file-format=WAVE", "--data-format=LEI16@22050", "-o", output_path, "--", text]
         elif be == "espeak":
-            exe = shutil.which("espeak-ng") or "espeak"
+            exe = _espeak_executable()
+            if not exe:
+                return None
             voice = _VOICES["espeak"]["hi" if lang == "hi" else "en"]
             cmd = [exe, "-v", voice, "-s", "150", "-w", output_path, "--", text]
         else:
@@ -108,6 +126,13 @@ def synthesize(text: str, lang: str | None = None,
 def play(audio_path: str | None) -> None:
     """Play an audio file through the speakers (CLI only)."""
     if not audio_path:
+        return
+    if sys.platform == "win32":
+        import winsound
+        try:
+            winsound.PlaySound(audio_path, winsound.SND_FILENAME)
+        except RuntimeError as exc:
+            log.warning("Audio playback failed: %s", exc)
         return
     player = shutil.which("afplay") or shutil.which("aplay") or shutil.which("paplay")
     if player:

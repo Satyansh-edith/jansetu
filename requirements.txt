@@ -17,4 +17,5 @@ ruff>=0.3.0
 
 # Speech — pick ONE:
 #   Apple Silicon: mlx-whisper>=0.1.0  mlx-lm>=0.10.0  sounddevice>=0.4.0  scipy>=1.10.0
-#   Linux/Windows: faster-whisper>=1.0.0   (+ apt install espeak-ng for TTS)
+#   Linux/Windows: faster-whisper>=1.0.0 (install eSpeak NG separately for TTS)
+#   CLI microphone on any OS: pip install -e ".[mic]"

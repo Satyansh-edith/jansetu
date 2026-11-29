@@ -103,7 +103,8 @@ class SchemeRetriever:
             if idx_path.exists() and meta_path.exists():
                 meta = json.loads(meta_path.read_text(encoding="utf-8"))
                 self._docs, self.stats = meta["docs"], meta["stats"]
-                self._index = faiss.read_index(str(idx_path))
+                # Python handles Unicode Windows paths; FAISS native file I/O may not.
+                self._index = faiss.deserialize_index(np.frombuffer(idx_path.read_bytes(), dtype=np.uint8))
                 log.info("RAG index loaded from cache: %d docs", len(self._docs))
                 return
 
@@ -127,7 +128,7 @@ class SchemeRetriever:
         if self._cache_dir:
             try:
                 self._cache_dir.mkdir(parents=True, exist_ok=True)
-                faiss.write_index(index, str(self._cache_dir / f"{key}.faiss"))
+                (self._cache_dir / f"{key}.faiss").write_bytes(faiss.serialize_index(index).tobytes())
                 (self._cache_dir / f"{key}.json").write_text(
                     json.dumps({"docs": docs, "stats": stats}, ensure_ascii=False),
                     encoding="utf-8")

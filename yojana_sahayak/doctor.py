@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import importlib.util
 import os
+import platform
 import shutil
 import socket
 import subprocess
@@ -63,13 +64,18 @@ def run(fix: bool = False) -> int:
         ("mcp", "mcp (MCP server)", "pip install -e '.[mcp]'"),
     ]:
         r.line(OK if _has(mod) else FAIL, label, "" if _has(mod) else hint)
-    asr_mod = "mlx_whisper" if _has("mlx_whisper") else "faster_whisper" if _has("faster_whisper") else None
+    from yojana_sahayak.asr.whisper import backend as asr_backend
+    asr_mod = {"mlx": "mlx_whisper", "faster-whisper": "faster_whisper"}.get(asr_backend())
+    if asr_mod and not _has(asr_mod):
+        asr_mod = None
     r.line(OK if asr_mod else FAIL, f"speech recognition ({asr_mod or 'none'})",
-           "" if asr_mod else "pip install -e '.[mac]'  (or '.[cpu]' on Linux)")
+           "" if asr_mod else "pip install -e '.[mac]'  (or '.[cpu]' on Linux/Windows)")
+    ffmpeg_hint = {"Darwin": "brew install ffmpeg", "Windows": "Install FFmpeg and add its bin folder to PATH"}.get(
+        platform.system(), "sudo apt install ffmpeg")
     r.line(OK if shutil.which("ffmpeg") else WARN, "ffmpeg",
-           "" if shutil.which("ffmpeg") else "brew install ffmpeg (needed for uploaded mp3/webm audio)")
+           "" if shutil.which("ffmpeg") else ffmpeg_hint + " (for uploaded audio)")
     r.line(OK if shutil.which("ffprobe") else WARN, "ffprobe",
-           "" if shutil.which("ffprobe") else "brew install ffmpeg (needed for gradio audio output)")
+           "" if shutil.which("ffprobe") else ffmpeg_hint + " (for Gradio audio output)")
 
     # 2. Models -----------------------------------------------------------------
     print("\nModels (local cache)")
@@ -94,7 +100,7 @@ def run(fix: bool = False) -> int:
     from yojana_sahayak.tts.speaker import backend as tts_backend
     be = tts_backend()
     r.line(OK if be != "none" else WARN, f"TTS backend: {be}",
-           "" if be != "none" else "answers will be text-only (install espeak-ng on Linux)")
+           "" if be != "none" else "answers will be text-only (install eSpeak NG on Linux/Windows)")
     if be == "say":
         voices = subprocess.run(["say", "-v", "?"], capture_output=True, text=True).stdout
         names = {line.split()[0] for line in voices.splitlines() if line.strip()}

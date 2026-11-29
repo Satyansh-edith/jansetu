@@ -45,8 +45,6 @@ def backend() -> str:
             return "mlx"
         if _has("faster_whisper"):
             return "faster-whisper"
-        if _has("mlx_whisper"):
-            return "mlx"
         return "none"
     return choice
 
@@ -168,5 +166,6 @@ def record_mic(duration: int = RECORD_DURATION_SEC) -> str:
     print("  ✓ Recording done")
     audio_int16 = (audio * 32767).astype("int16")
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:
-        wavfile.write(tmp.name, SAMPLE_RATE, audio_int16)
-        return tmp.name
+        # Write to the existing handle; Windows may lock an open named file.
+        wavfile.write(tmp, SAMPLE_RATE, audio_int16)
+    return tmp.name

@@ -36,6 +36,11 @@ def _print_result(result) -> None:
 
 
 def main() -> None:
+    # Redirected Windows terminals otherwise default to a legacy code page.
+    if sys.platform == "win32":
+        for stream in (sys.stdin, sys.stdout, sys.stderr):
+            if hasattr(stream, "reconfigure"):
+                stream.reconfigure(encoding="utf-8")
     ap = argparse.ArgumentParser(
         description="JanSetu — offline assistant for Indian government schemes")
     mode = ap.add_mutually_exclusive_group()

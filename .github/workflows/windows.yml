@@ -1,0 +1,37 @@
+name: Windows compatibility
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 25
+    env:
+      PYTHONUTF8: "1"
+      GRADIO_ANALYTICS_ENABLED: "False"
+      TOKENIZERS_PARALLELISM: "false"
+      YS_ASR_BACKEND: faster-whisper
+      YS_FASTER_WHISPER_MODEL: tiny
+      YS_TTS_BACKEND: none
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install Windows CPU dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e ".[all,cpu,mic]"
+      - name: Lint
+        run: python -m ruff check yojana_sahayak tests
+      - name: Run regression tests
+        run: python -m pytest tests/ -q
+      - name: Build the web UI and load the Windows speech backend
+        run: |
+          python -c "from yojana_sahayak.demo import build_app; app = build_app(); assert app.config['components']; print('Web UI built')"
+          python -c "from yojana_sahayak.agent.pipeline import YojanaPipeline; status = YojanaPipeline().warmup(speech=True); print(status); assert status['index'] and status['asr']"

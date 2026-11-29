@@ -42,6 +42,8 @@ Thumbs.db
 
 # Environment
 .env
+.env.*
+!.env.example
 .venv/
 venv/
 .v2env/
@@ -51,3 +53,4 @@ venv/
 data/.index_cache/
 data/feedback/
 eval/*_report.json
+tmp/
