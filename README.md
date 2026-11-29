@@ -133,6 +133,7 @@ yojana-cli --doctor --fix
 
 ### First-time setup — Windows (PowerShell)
 Install [Git for Windows](https://git-scm.com/download/win) and [Python 3.11 x64](https://www.python.org/downloads/windows/).
+Install the [Microsoft Visual C++ x64 runtime](https://aka.ms/vs/17/release/vc_redist.x64.exe) if it is not already present; the [Whisper CPU runtime requires it on Windows](https://opennmt.net/CTranslate2/installation.html).
 Run these commands in PowerShell. Calling the virtual environment's Python directly avoids activation-policy changes:
 
 ```powershell
