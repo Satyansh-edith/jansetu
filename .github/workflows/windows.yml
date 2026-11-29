@@ -12,6 +12,8 @@ jobs:
     timeout-minutes: 25
     env:
       PYTHONUTF8: "1"
+      OMP_NUM_THREADS: "2"
+      MKL_NUM_THREADS: "2"
       GRADIO_ANALYTICS_ENABLED: "False"
       TOKENIZERS_PARALLELISM: "false"
       YS_ASR_BACKEND: faster-whisper
@@ -29,8 +31,12 @@ jobs:
           python -m pip install -e ".[all,cpu,mic]"
       - name: Lint
         run: python -m ruff check yojana_sahayak tests
-      - name: Run regression tests
-        run: python -m pytest tests/ -q
+      - name: Test MCP in isolation before loading models in the test process
+        timeout-minutes: 5
+        run: python -m pytest tests/test_core.py::TestMCP::test_stdout_is_pure_jsonrpc -v
+      - name: Run remaining regression tests
+        timeout-minutes: 10
+        run: python -m pytest tests/ -v -k "not test_stdout_is_pure_jsonrpc"
       - name: Build the web UI and load the Windows speech backend
         run: |
           python -c "from yojana_sahayak.demo import build_app; app = build_app(); assert app.config['components']; print('Web UI built')"

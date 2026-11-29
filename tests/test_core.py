@@ -5,6 +5,8 @@ Run: pytest tests/
 """
 
 import json
+import queue
+import threading
 import subprocess
 import sys
 from pathlib import Path
@@ -419,7 +421,7 @@ class TestMCP:
         pytest.importorskip("mcp")
         proc = subprocess.Popen(
             [sys.executable, "-m", "yojana_sahayak.mcp.server"], cwd=ROOT,
-            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True)
+            stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, text=True, encoding="utf-8")
         try:
             def send(o):
                 proc.stdin.write(json.dumps(o) + "\n")
@@ -430,13 +432,20 @@ class TestMCP:
             send({"jsonrpc": "2.0", "method": "notifications/initialized"})
             send({"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {
                 "name": "search_schemes", "arguments": {"query": "PM Kisan", "top_k": 1}}})
+            lines = queue.Queue()
+            def read_lines():
+                for line in proc.stdout:
+                    lines.put(line)
+                lines.put("")
+            threading.Thread(target=read_lines, daemon=True).start()
             seen = set()
             while 2 not in seen:
-                line = proc.stdout.readline()
+                line = lines.get(timeout=180)
                 assert line, "server exited"
                 seen.add(json.loads(line).get("id"))   # raises if not JSON
         finally:
             proc.kill()
+            proc.wait(timeout=15)
 
 
 # ── Curation pipeline ─────────────────────────────────────────────────────────
