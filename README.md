@@ -1,4 +1,7 @@
-# 🇮🇳 Yojana Sahayak — योजना सहायक
+# 🇮🇳 JanSetu — जनसेतु
+
+> **Navigator development plan:** See [README_NAVIGATOR_PLAN.md](README_NAVIGATOR_PLAN.md) for the project review, feature milestones, acceptance criteria, and run/test/debug workflow.
+
 
 An **offline, bilingual (Hindi + English) voice assistant for Indian government welfare schemes**.
 Citizens can ask by voice or text — in Hindi, Hinglish or English — and get a short, sourced
@@ -9,6 +12,27 @@ list of schemes that may fit them.
 Runs entirely on the device after setup: no cloud APIs, no API keys.
 
 **Ways to use it:** 🖥️ web app (voice + text) · ⌨️ CLI (one-shot, chat, voice loop) · 🤖 MCP server for AI agents
+
+## Expanded catalogue — 29 November 2026
+
+The curated dataset now contains **37 schemes: 29 central and 8 state**, with Hindi and English descriptions, eligibility summaries, benefits, application guidance and official source URLs.
+
+New central entries: PM Vidyalaxmi, PM Shram Yogi Maan-Dhan, National Family Benefit Scheme and Rashtriya Vayoshri Yojana.
+
+New state entries: Ladli Behna (Madhya Pradesh), Majhi Ladki Bahin (Maharashtra), Kanya Sumangala (Uttar Pradesh), SUBHADRA (Odisha), Pudhumai Penn (Tamil Nadu), Kanyashree and Swasthya Sathi (West Bengal), and Student Credit Card (Bihar).
+
+Select your state in Find schemes or mention its full name in chat. State recommendations require a matching residence; named-scheme information remains available to everyone. Other states are selectable but have no curated state entries yet. New entries retain source-check dates and review notes; application windows and full eligibility are not automatically verified. Older records were not reverified during this expansion.
+
+## Session profile and explained recommendations
+
+In the web app or CLI chat, describe yourself first, then add a need: **“I am a farmer” → “I need a loan.”** The assistant retains the profile within that conversation and recalculates suggestions. The discovery form sets the same session profile used by chat; submitting the form replaces the earlier profile.
+
+- Review remembered details with **`my profile`**; clear them with **`reset profile`** or **New conversation**.
+- Correct facts explicitly, for example **“I am not a farmer, I am a student”** or **“My age is 35.”** Common English, Hindi and Hinglish negations are supported. New positive occupations are added unless the previous occupation is explicitly denied.
+- Applicant and daughter's ages are stored separately. Common family references avoid assigning a relative's occupation or widow status to the applicant.
+- Results show the profile used, match reasons, missing basic details, an official source URL and the catalogue date. Review flags are visible. Ambiguous follow-ups ask which suggested scheme you mean.
+
+These are **potential matches**, not confirmed eligibility. Parsing is vocabulary-based; income amounts, complete state-specific eligibility rules, general household profiles and verified eligibility evaluation remain roadmap work. The profile is session-only; one-shot CLI calls and MCP profile discovery are independent requests. Reset clears active conversation memory; it does not delete earlier feedback records submitted with thumbs-up/down.
 
 ```mermaid
 flowchart TD
@@ -21,7 +45,7 @@ flowchart TD
     RW --> R{"🧭 Router"}
 
     R -->|greeting| G["Canned intro"]
-    R -->|scheme named| KB["📚 Curated KB<br/>25 schemes × 4 fields × hi/en<br/>source + as-of date"]
+    R -->|scheme named| KB["📚 Curated KB<br/>37 schemes × 4 fields × hi/en<br/>source + as-of date"]
     R -->|"follow-up (iske…)"| KB
     R -->|"describes self / need"| D["🔎 Discovery<br/>profile → ranked schemes"]
     R -->|paraphrase| S["🔍 Semantic search<br/>FAISS + multilingual MiniLM"]
@@ -42,7 +66,7 @@ flowchart TD
 ## What makes the answers trustworthy
 
 * **Curated facts, not generation.** Answers come from a hand-checked knowledge base
-  ([`data/schemes_kb.json`](data/schemes_kb.json)) — 25 major central schemes, each with eligibility,
+  ([`data/schemes_kb.json`](data/schemes_kb.json)) — 29 central and 8 state schemes, each with eligibility,
   benefits, how-to-apply and description **in Devanagari Hindi and English**, an official source URL,
   a helpline and an as-of date. No language model invents text.
 * **Every answer shows its source** and reminds the user to confirm before applying.
@@ -61,6 +85,8 @@ Routing + answer accuracy is measured by [`yojana_sahayak/evaluate.py`](yojana_s
 |-----|------:|-----:|-------|
 | [`eval/golden.jsonl`](eval/golden.jsonl) | 131 | **100%** | Developed alongside the code (not blind) |
 | [`eval/holdout.jsonl`](eval/holdout.jsonl) | 45 | **95.6%** | Written later; **75.6% on first blind run**, then general fixes |
+
+Rechecked on 29 November 2026 for the session-profile changes: **130 tests passed**, golden **131/131**, holdout **43/45**. The two existing holdout failures remain; details and browser verification are recorded in [the implementation progress log](README_NAVIGATOR_PLAN.md#validation-of-this-slice).
 
 Each item checks intent (scheme / follow-up / discovery / compare / greeting / clarify /
 out-of-domain), the scheme, the field asked about, and the answer language. Covered: Hindi,
@@ -195,7 +221,7 @@ or use the upload button next to the mic; `yojana-cli --chat` is a terminal fall
 * 👍/👎 on an answer is saved locally to `data/feedback/feedback.jsonl`.
 * **ℹ️ About** lists coverage, privacy and the disclaimer.
 
-**Covered schemes (25):** PM-KISAN · Ayushman Bharat PM-JAY · Ujjwala · VB-G RAM G (ex-MGNREGA) ·
+**Original schemes (25), plus 12 additions listed above:** PM-KISAN · Ayushman Bharat PM-JAY · Ujjwala · VB-G RAM G (ex-MGNREGA) ·
 PM Awas Gramin / Urban · Mudra · Kisan Credit Card · Sukanya Samriddhi · Atal Pension · PMJJBY ·
 PMSBY · Jan Dhan · Old-age / Widow / Disability pension · Matru Vandana · PM Vishwakarma ·
 Fasal Bima · PM SVANidhi · Post-Matric Scholarship (SC) · Free ration (NFSA) · PM Surya Ghar ·
@@ -321,7 +347,7 @@ Its reported perplexity (1.15) / eval loss (0.2076) were measured on a split tha
 rows and 100% of schemes with training, so they reflect memorisation. The model is **not used**
 for curated answers; retraining on the curated split is a roadmap item.
 
-**Other limits:** central schemes only (state schemes → myscheme.gov.in pointer); ASR accuracy
+**Other limits:** state coverage limited to seven states; ASR accuracy
 was benchmarked on 5 utterances only (WER 24%) and needs a larger test set; the Docker image
 uses CPU Whisper `small` and espeak-ng, whose Hindi voice is robotic compared with macOS Lekha.
 

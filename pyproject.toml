@@ -33,7 +33,7 @@ dependencies = [
 mac = ["mlx-whisper>=0.1.0", "mlx-lm>=0.10.0", "sounddevice>=0.4.0", "scipy>=1.10.0"]
 # Linux / Windows / Docker: CPU Whisper (TTS uses the espeak-ng system package)
 cpu = ["faster-whisper>=1.0.0"]
-mcp = ["mcp[cli]>=1.0.0"]
+mcp = ["mcp[cli]>=1.0.0,<2.0.0"]
 demo = ["gradio>=6.0.0"]
 dev = ["pytest>=7.0", "ruff>=0.3.0"]
 all = ["yojana-sahayak[mcp,demo,dev]"]
@@ -58,3 +58,10 @@ addopts = "-v --tb=short"
 [tool.ruff]
 line-length = 110
 target-version = "py310"
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+ignore = ["E501"]
+
+[tool.setuptools.package-data]
+yojana_sahayak = ["assets/*.png"]

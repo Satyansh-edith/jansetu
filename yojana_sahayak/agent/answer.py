@@ -9,10 +9,10 @@ _MONTHS_HI = ["जनवरी", "फ़रवरी", "मार्च", "अ�
 _MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 GREETING = {
-    "hi": ("नमस्ते! मैं योजना सहायक हूं। मैं सरकारी योजनाओं के बारे में बताता हूं — कौन पात्र है, "
+    "hi": ("नमस्ते! मैं जनसेतु हूं। मैं सरकारी योजनाओं के बारे में बताता हूं — कौन पात्र है, "
            "क्या मिलता है और आवेदन कैसे करें। किसी योजना का नाम पूछें, जैसे पीएम-किसान या आयुष्मान भारत, "
            "या अपने बारे में बताएं, जैसे 'मैं किसान हूं' या 'मेरी उम्र 65 साल है', तो मैं आपके लिए योजनाएं ढूंढूंगा।"),
-    "en": ("Namaste! I am Yojana Sahayak. I explain government schemes — who is eligible, what you get, "
+    "en": ("Namaste! I am JanSetu. I explain government schemes — who is eligible, what you get, "
            "and how to apply. Ask about a scheme such as PM-KISAN or Ayushman Bharat, or tell me about "
            "yourself, like 'I am a farmer' or 'I am 65 years old', and I will find schemes for you."),
 }
@@ -105,7 +105,20 @@ def scheme_answer(scheme: Scheme, field: str, lang: str) -> tuple[str, str]:
         body = f"{scheme.text('description', lang)} {scheme.summary[lang]}"
         display = f"**{title}**\n\n{body}"
         speech = body
+    display += "\n\n" + jurisdiction_line(scheme, lang)
+    if scheme.checked:
+        display += (" · स्रोत देखा गया: " if lang == "hi" else " · Source checked: ") + scheme.checked
+    if scheme.review_note:
+        display += "\n\n" + scheme.review_note.get(lang, scheme.review_note.get("en", ""))
     return display, speech
+
+
+def jurisdiction_line(scheme: Scheme, lang: str) -> str:
+    from yojana_sahayak.locations import STATES
+    if scheme.level == "central":
+        return "केंद्र सरकार की योजना" if lang == "hi" else "Central government scheme"
+    names = ", ".join(STATES[s] if lang == "hi" else s for s in scheme.states)
+    return ("राज्य योजना: " if lang == "hi" else "State scheme: ") + names
 
 
 def compare_answer(schemes: list[Scheme], field: str, lang: str) -> tuple[str, str]:
@@ -114,12 +127,43 @@ def compare_answer(schemes: list[Scheme], field: str, lang: str) -> tuple[str, s
     for s in schemes:
         body = s.text(field, lang) if field else s.summary[lang]
         parts.append(f"**{s.title(lang)}**" + (f" — {field_label(field, lang)}" if field else "")
-                     + f"\n{body}")
+                     + f"\n{body}\n\n{jurisdiction_line(s, lang)}")
         speech.append(f"{short_name(s, lang)}: {body}")
     return "\n\n".join(parts), " ".join(speech)
 
 
+def profile_summary(profile, lang: str) -> str:
+    from yojana_sahayak.agent.discovery import AUDIENCE_LABELS, NEED_LABELS
+    index = 1 if lang == "hi" else 0
+    values = [AUDIENCE_LABELS[a][index] for a in sorted(profile.audiences)]
+    values += [NEED_LABELS[n][index] for n in sorted(profile.needs)]
+    if profile.state:
+        from yojana_sahayak.locations import STATES
+        values.append(("राज्य: " + STATES.get(profile.state, profile.state)) if lang == "hi"
+                      else "State: " + profile.state)
+    if profile.age is not None:
+        values.append(("उम्र: " if lang == "hi" else "Age: ") + str(profile.age))
+    if profile.daughter_age is not None:
+        values.append(("बेटी की उम्र: " if lang == "hi" else "Daughter's age: ") + str(profile.daughter_age))
+    if profile.gender != "any":
+        values.append({"female": "महिला", "male": "पुरुष"}[profile.gender] if lang == "hi" else profile.gender)
+    for tag in sorted(profile.excluded_audiences):
+        values.append(("नहीं: " if lang == "hi" else "Not: ") + AUDIENCE_LABELS[tag][index])
+    for tag in sorted(profile.excluded_needs):
+        values.append(("ज़रूरत नहीं: " if lang == "hi" else "Not needed: ") + NEED_LABELS[tag][index])
+    title = "इस बातचीत में आपकी जानकारी" if lang == "hi" else "Your profile in this conversation"
+    empty = "अभी जानकारी नहीं दी गई है" if lang == "hi" else "No details provided yet"
+    return f"**{title}:** " + (" · ".join(values) or empty)
+
+
 def discovery_answer(matches, lang: str) -> tuple[str, str]:
+    from yojana_sahayak.agent.discovery import AUDIENCE_LABELS, NEED_LABELS
+    from yojana_sahayak.kb import load_kb
+    labels = {en: hi for en, hi in [*AUDIENCE_LABELS.values(), *NEED_LABELS.values()]}
+    from yojana_sahayak.locations import STATES
+    labels.update(STATES)
+    missing_labels = {**AUDIENCE_LABELS, "age": ("Age", "उम्र"),
+                      "daughter_age": ("Daughter's age", "बेटी की उम्र"), "gender": ("Gender", "लिंग")}
     if lang == "hi":
         intro = "आपके बारे में दी गई जानकारी के आधार पर ये योजनाएं आपके काम की हो सकती हैं:"
         outro = "किसी योजना पर क्लिक करें या उसका नाम पूछें, तो मैं पात्रता और आवेदन का तरीका बताऊंगा।"
@@ -129,10 +173,28 @@ def discovery_answer(matches, lang: str) -> tuple[str, str]:
     lines = [intro]
     speech = [intro]
     for i, m in enumerate(matches, 1):
-        lines.append(f"{i}. **{m.scheme.title(lang)}** — {m.scheme.summary[lang]}")
+        reason = ", ".join(labels.get(r, r) if lang == "hi" else r for r in m.reasons)
+        card = f"{i}. **{m.scheme.title(lang)}** — {m.scheme.summary[lang]}"
+        card += "\n\n   " + jurisdiction_line(m.scheme, lang)
+        card += "\n\n   " + ("मिलान का कारण: " if lang == "hi" else "Why this matches: ") + reason
+        if m.missing:
+            unknown = ", ".join(missing_labels[k][1 if lang == "hi" else 0] for k in m.missing)
+            card += "\n\n   " + ("अभी पुष्टि करें (लागू विकल्प): " if lang == "hi" else "Still to confirm (applicable options): ") + unknown
+        card += "\n\n   " + ("आधिकारिक स्रोत" if lang == "hi" else "Official source") + f": {m.scheme.source_url}"
+        card += " · " + ("जानकारी: " if lang == "hi" else "KB date: ") + load_kb().as_of
+        if m.scheme.checked:
+            card += (" · स्रोत देखा गया: " if lang == "hi" else " · Source checked: ") + m.scheme.checked
+        if m.scheme.review_note:
+            card += "\n\n   " + m.scheme.review_note.get(lang, m.scheme.review_note.get("en", ""))
+        if m.scheme.review:
+            card += "\n\n   " + ("नियमों में बदलाव की समीक्षा आवश्यक है; वर्तमान शर्तें आधिकारिक स्रोत पर देखें।" if lang == "hi" else
+                                      "Rule changes need review; confirm current conditions with the official source.")
+        lines.append(card)
         speech.append(f"{i}. {short_name(m.scheme, lang)}: {m.scheme.summary[lang]}")
-    lines.append(outro)
-    return "\n".join(lines[:1]) + "\n\n" + "\n".join(lines[1:-1]) + "\n\n" + lines[-1], " ".join(speech)
+    note = ("ये संभावित मिलान हैं, पात्रता की पुष्टि नहीं। पूरी पात्रता की शर्तें जांचें।" if lang == "hi" else
+            "These are potential matches, not confirmed eligibility. Check the complete eligibility criteria.")
+    lines.append(note + "\n\n" + outro)
+    return "\n\n".join(lines), " ".join(speech) + " " + note
 
 
 def longtail_answer(result: dict, requested_field: str, lang: str) -> tuple[str, str]:

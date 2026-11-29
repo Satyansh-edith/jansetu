@@ -1,5 +1,5 @@
 """
-Yojana Sahayak MCP server (stdio).
+JanSetu MCP server (stdio).
 
 Tools
   * search_schemes(query, top_k)                 — semantic search over curated facts
@@ -62,6 +62,7 @@ def _scheme_card(s, lang: str, fields=FIELDS) -> dict:
         **{f: s.text(f, lang) for f in fields},
         "source_url": s.source_url,
         "helpline": s.helpline,
+        "level": s.level, "states": s.states, "checked": s.checked,
         "as_of": kb.as_of,
         "needs_review": s.review or None,
     }
@@ -126,9 +127,14 @@ def find_schemes_for_profile(description: str, age: int | None = None,
         return {"matches": [], "note": "Describe the person (e.g. 'widow, 45, BPL') or a need."}
     return {
         "profile": {"audiences": sorted(profile.audiences), "needs": sorted(profile.needs),
-                    "age": profile.age, "gender": profile.gender},
+                    "age": profile.age, "gender": profile.gender, "state": profile.state},
         "matches": [{"scheme_id": m.scheme.id, "scheme": m.scheme.title(lang),
                      "summary": m.scheme.summary[lang], "why": m.reasons,
+                     "missing_profile_fields": m.missing,
+                     "status": "potential_match",
+                     "level": m.scheme.level, "states": m.scheme.states, "checked": m.scheme.checked,
+                     "as_of": load_kb().as_of,
+                     "needs_review": m.scheme.review or None,
                      "source_url": m.scheme.source_url}
                     for m in match_schemes(profile)],
     }
@@ -139,7 +145,7 @@ def list_schemes() -> dict:
     retr = _get_retriever()
     return {
         "curated_count": len(kb.schemes),
-        "curated": [{"scheme_id": s.id, "scheme": s.title("en")} for s in kb.schemes],
+        "curated": [{"scheme_id": s.id, "scheme": s.title("en"), "level": s.level, "states": s.states} for s in kb.schemes],
         "longtail_count": retr.stats.get("longtail_schemes", 0),
         "as_of": kb.as_of,
     }
@@ -159,13 +165,16 @@ def create_mcp_server():
     try:
         from mcp.server.fastmcp import FastMCP
     except ImportError:
-        print("Install MCP SDK: pip install 'yojana-sahayak[mcp]'", file=sys.stderr)
-        sys.exit(1)
+        try:
+            from mcp.server.mcpserver import MCPServer as FastMCP
+        except ImportError:
+            print("Install MCP SDK: pip install 'yojana-sahayak[mcp]' (requires mcp<2.0)", file=sys.stderr)
+            sys.exit(1)
 
     kb = load_kb()
-    mcp = FastMCP("yojana-sahayak", instructions=(
+    mcp = FastMCP("jansetu", instructions=(
         f"Indian government welfare scheme assistant. Verified facts (Hindi + English) for "
-        f"{len(kb.schemes)} major central schemes, as of {kb.as_of}, each with its official "
+        f"{len(kb.schemes)} central and state schemes, as of {kb.as_of}, each with its official "
         f"source. Use find_schemes_for_profile when the user describes themselves, "
         f"get_scheme_details for a named scheme. Always pass the source_url on to the user."
     ))

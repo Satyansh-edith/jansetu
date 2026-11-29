@@ -1,5 +1,5 @@
 """
-Yojana Sahayak — Sovereign Voice Agent for Indian Government Schemes
+JanSetu — Sovereign Voice Agent for Indian Government Schemes
 ====================================================================
 
 A fully offline, multilingual voice AI system that helps Indian citizens

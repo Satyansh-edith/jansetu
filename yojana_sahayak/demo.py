@@ -1,5 +1,5 @@
 """
-Gradio web app for Yojana Sahayak.
+Gradio web app for JanSetu.
 
     python -m yojana_sahayak.cli --gradio            # local only (127.0.0.1)
     python -m yojana_sahayak.cli --gradio --share    # public link (needs internet)
@@ -19,20 +19,23 @@ import html
 import json
 import logging
 import re
+import shutil
 import time
 
 import gradio as gr
 
 from yojana_sahayak.agent import answer as A
 from yojana_sahayak.agent.discovery import (
-    AUDIENCE_LABELS, NEED_LABELS, Profile, match_schemes,
+    AUDIENCE_LABELS, NEED_LABELS, Profile,
 )
 from yojana_sahayak.agent.pipeline import YojanaPipeline
-from yojana_sahayak.agent.responder import ConversationState
+from yojana_sahayak.agent.responder import ConversationState, discover
 from yojana_sahayak.config import (
-    FEEDBACK_PATH, GRADIO_SERVER_NAME, GRADIO_SERVER_PORT, MAX_DISCOVERY_RESULTS,
+    FEEDBACK_PATH, GRADIO_SERVER_NAME, GRADIO_SERVER_PORT,
 )
 from yojana_sahayak.kb import load_kb
+from yojana_sahayak.ui import CSS, HEADER, LOADER_SCRIPT, PLACEHOLDER
+from yojana_sahayak.locations import STATES, normalize_state
 
 log = logging.getLogger(__name__)
 
@@ -49,36 +52,6 @@ EXAMPLES = [
     "I am a farmer, which schemes can I get?",
     "मुद्रा लोन के लिए क्या कागज़ चाहिए?",
 ]
-
-HEADER = """
-<div class="ys-header">
-  <div class="ys-title">🇮🇳 योजना सहायक <span>Yojana Sahayak</span></div>
-  <div class="ys-sub">सरकारी योजनाओं की जानकारी — बोलकर या लिखकर पूछें ·
-  Ask about government schemes by voice or text</div>
-</div>
-"""
-
-PLACEHOLDER = """
-<div class="ys-welcome">
-  <div style="font-size:2.4rem">🙏</div>
-  <p><b>नमस्ते!</b> किसी योजना के बारे में पूछें, या अपने बारे में बताएं।</p>
-  <p class="ys-muted">Ask about a scheme, or tell me about yourself — e.g. "I am a farmer".</p>
-</div>
-"""
-
-CSS = """
-.gradio-container { max-width: 980px !important; margin: 0 auto !important; }
-.ys-header { padding: 14px 16px; border-radius: 12px; margin-bottom: 6px;
-  background: linear-gradient(90deg, #ff9933 0%, #ffffff 50%, #138808 100%); }
-.ys-title { font-size: 1.45rem; font-weight: 800; color: #1e293b; }
-.ys-title span { font-size: 0.95rem; font-weight: 600; color: #334155; margin-left: 6px; }
-.ys-sub { font-size: 0.9rem; color: #1e293b; margin-top: 2px; }
-.ys-welcome { text-align: center; padding: 1.5rem 1rem; }
-.ys-muted { color: #64748b; font-size: 0.85rem; }
-.ys-note { font-size: 0.8rem; color: #64748b; }
-@media (max-width: 640px) { .ys-title { font-size: 1.2rem; } }
-"""
-
 
 # ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -149,7 +122,8 @@ def _answer_turn(history, state, lang_choice, text=None, audio=None):
         history[-1]["content"] = _bot_text(result)
     else:
         history.append({"role": "assistant", "content": _bot_text(result)})
-    return history, state, result.tts_audio, _latency_html(result), _suggestions(result.suggestions)
+    audio_path = result.tts_audio if shutil.which("ffprobe") else None
+    return history, state, audio_path, _latency_html(result), _suggestions(result.suggestions)
 
 
 # ── Event handlers ────────────────────────────────────────────────────────────
@@ -182,23 +156,33 @@ def on_voice(audio_path, history, state, lang_choice):
 
 
 def on_suggestion(sample, history, state, lang_choice):
-    text = sample[0] if isinstance(sample, (list, tuple)) else str(sample)
+    if hasattr(sample, "value"):
+        sample = sample.value
+    if isinstance(sample, (list, tuple)) and sample:
+        text = str(sample[0])
+    elif isinstance(sample, dict) and "value" in sample:
+        text = str(sample["value"])
+    else:
+        text = str(sample or "")
     yield from on_text(text, history, state, lang_choice)
 
 
-def on_discover(audiences, age, needs, gender, history, state, lang_choice):
+def on_discover(audiences, age, needs, gender, history, state, lang_choice, residence=None):
     aud_codes = {code for code, (en, hi) in AUDIENCE_LABELS.items() if f"{hi} / {en}" in (audiences or [])}
     need_codes = {code for code, (en, hi) in NEED_LABELS.items() if f"{hi} / {en}" in (needs or [])}
-    age_val = int(age) if age else None
+    age_val = int(age) if age is not None else None
     g = {"महिला / Female": "female", "पुरुष / Male": "male"}.get(gender, "any")
     if g == "female":
         aud_codes.add("woman")
     if age_val is not None and age_val >= 60:
         aud_codes.add("senior")
-    profile = Profile(audiences=aud_codes, needs=need_codes, age=age_val, gender=g)
+    profile = Profile(audiences=aud_codes, needs=need_codes, age=age_val, gender=g,
+                      state=normalize_state(residence))
     lang = "en" if _LANG_CODE.get(lang_choice) == "en" else "hi"
     history = list(history or [])
     summary = ", ".join(sorted((audiences or []) + (needs or []))) or "—"
+    if profile.state:
+        summary += " · " + profile.state
     history.append({"role": "user", "content": "🔎 " + _user_text(
         ("मेरी जानकारी: " if lang == "hi" else "About me: ") + summary +
         (f" · {age_val}" if age_val else ""))})
@@ -206,21 +190,15 @@ def on_discover(audiences, age, needs, gender, history, state, lang_choice):
         msg = ("कृपया कम से कम एक विकल्प चुनें।" if lang == "hi"
                else "Please choose at least one option.")
         history.append({"role": "assistant", "content": msg})
-        return history, state, gr.Tabs(selected="ask"), None, _suggestions([])
-    matches = match_schemes(profile, limit=MAX_DISCOVERY_RESULTS)
-    if not matches:
-        text = speech = ("इस जानकारी से मेरी सूची में कोई योजना नहीं मिली। कुछ और विकल्प चुनें, "
-                         "या myscheme.gov.in पर खोजें।" if lang == "hi" else
-                         "No scheme in my list matches these answers. Try other options, "
-                         "or search myscheme.gov.in.")
-        sugg = []
-    else:
-        text, speech = A.discovery_answer(matches, lang)
-        sugg = [A.suggestions_for(m.scheme, lang)[0] for m in matches[:3]]
+        return history, state, gr.update(selected="ask"), None, _suggestions([])
+    state = state or ConversationState()
+    result = discover(profile, lang, state)
+    text, speech, sugg = result.display, result.speech, result.suggestions
+    state.remember(summary, speech, [], "")
     history.append({"role": "assistant", "content": html.escape(text, quote=False)})
     from yojana_sahayak.tts.speaker import synthesize
-    audio = synthesize(speech, lang=lang)   # never stale: always this result's audio (or none)
-    return history, state, gr.Tabs(selected="ask"), audio, _suggestions(sugg)
+    audio = synthesize(speech, lang=lang) if shutil.which("ffprobe") else None
+    return history, state, gr.update(selected="ask"), audio, _suggestions(sugg)
 
 
 def on_like(data: gr.LikeData, history):
@@ -240,7 +218,7 @@ def on_like(data: gr.LikeData, history):
 
 def on_clear(state):
     state = ConversationState()
-    return [], state, None, "", _suggestions([])
+    return [], state, None, "", _suggestions(EXAMPLES)
 
 
 # ── UI ────────────────────────────────────────────────────────────────────────
@@ -250,18 +228,26 @@ def _about_html() -> str:
     retr = _get_pipeline().retriever
     retr.build_index()
     longtail = retr.stats.get("longtail_schemes", 0)
+    longtail_line = (f"<li>🔍 <b>{longtail}</b> additional schemes searchable from the "
+                     f"scraped myscheme.gov.in corpus.</li>" if longtail else "")
     return f"""
-<div class="ys-note" style="font-size:0.9rem;line-height:1.6">
-<p><b>{len(kb.schemes)} major central schemes</b> are covered with checked facts in Hindi and
-English (knowledge base v{kb.version}, as of {A.month_label(kb.as_of, 'en')}).
-{f"{longtail} more schemes are searchable from the scraped myscheme.gov.in corpus." if longtail else ""}
-Every answer shows its official source — rules change, so please confirm before applying.</p>
-<p><b>How it works:</b> speech → offline Whisper → spelling fixes → scheme / follow-up / discovery
-routing → curated facts (no AI guessing) → offline text-to-speech.</p>
-<p><b>Privacy:</b> runs on this computer; nothing is sent to the internet. If you press 👍/👎,
-the question and answer are saved locally to improve the app.</p>
-<p><b>This is not an official government service.</b> For official help use the scheme helpline
-or your nearest Common Service Centre.</p>
+<div class="ys-about-card">
+  <span class="ys-eyebrow">BUILT FOR ACCESSIBILITY</span>
+  <h2>Information that opens doors.</h2>
+  <p>योजनाओं को समझें। अपना अगला कदम जानें।<br>
+  Understand benefits, eligibility, documents, and how to apply — in your own language.</p>
+  <div class="ys-stats">
+    <div><strong>{len(kb.schemes)}</strong><span>Central &amp; state schemes</span></div>
+    <div><strong>02</strong><span>Hindi &amp; English</span></div>
+    <div><strong>Local</strong><span>On-device answers</span></div>
+  </div>
+  <h3>Grounded in scheme information</h3>
+  <p>Knowledge base v{html.escape(kb.version)} · Updated {A.month_label(kb.as_of, 'en')}.</p>
+  <ul>{longtail_line}<li>Scheme answers include official source links. Check current rules before applying.</li>
+  <li>Ask a question, explore the answer, then use follow-up suggestions to learn more.</li>
+  <li>Text and voice are supported. Voice availability depends on installed speech models.</li></ul>
+  <div class="ys-disclaimer"><b>Independent information assistant.</b> This is not an official government
+  service. For official help, contact the scheme helpline or your nearest Common Service Centre (CSC).</div>
 </div>"""
 
 
@@ -269,64 +255,119 @@ def build_app() -> gr.Blocks:
     aud_choices = [f"{hi} / {en}" for code, (en, hi) in AUDIENCE_LABELS.items() if code != "urban"]
     need_choices = [f"{hi} / {en}" for _, (en, hi) in NEED_LABELS.items()]
 
-    with gr.Blocks(title="Yojana Sahayak · योजना सहायक") as demo:
+    with gr.Blocks(title="JanSetu · जनसेतु") as demo:
         state = gr.State(ConversationState())
+
+        # ── Header ──
         gr.HTML(HEADER)
-        lang = gr.Radio(LANG_CHOICES, value="Auto", label="जवाब की भाषा / Answer language",
-                        container=False)
 
-        with gr.Tabs() as tabs:
-            with gr.Tab("💬 पूछें / Ask", id="ask"):
-                chatbot = gr.Chatbot(
-                    height=480, layout="bubble", buttons=["copy"],
-                    placeholder=PLACEHOLDER, label="Yojana Sahayak", show_label=False,
-                    feedback_options=("Like", "Dislike"),
-                )
-                suggestions = gr.Dataset(
-                    components=[gr.Textbox(visible=False)], samples=[[e] for e in EXAMPLES],
-                    label="सुझाव / Try asking", samples_per_page=6,
-                )
-                with gr.Row(equal_height=True):
-                    text_in = gr.Textbox(
-                        placeholder="अपना सवाल लिखें… / Type your question…",
-                        show_label=False, scale=5, autofocus=True, submit_btn="पूछें ➤",
-                    )
-                mic = gr.Audio(
-                    sources=["microphone", "upload"], type="filepath",
-                    label="🎤 बोलकर पूछें — रिकॉर्ड करें और रोकें, जवाब अपने आप आएगा / "
-                          "Tap to record, stop to get the answer",
-                )
-                audio_out = gr.Audio(label="🔊 जवाब सुनें / Listen", autoplay=True,
-                                     interactive=False, type="filepath")
-                with gr.Accordion("⏱ तकनीकी जानकारी / Technical details", open=False):
-                    latency = gr.HTML("")
-                clear = gr.Button("🗑 नई बातचीत / New conversation", size="sm", variant="secondary")
+        with gr.Tabs(elem_id="ys-tabs") as tabs:
+            with gr.Tab("पूछें / Ask assistant", id="ask"):
+                with gr.Row(elem_classes=["ys-workspace"]):
+                    with gr.Column(scale=3, min_width=320, elem_classes=["ys-main-panel"]):
+                        gr.HTML("<div class='ys-panel-heading'><span>आपका सहायक / Your assistant</span><span class='ys-small'>HINDI · ENGLISH</span></div>")
+                        chatbot = gr.Chatbot(
+                            height=390, layout="bubble", buttons=["copy"],
+                            placeholder=PLACEHOLDER, label="JanSetu", show_label=False,
+                            feedback_options=("Like", "Dislike"), elem_classes=["ys-chat-wrap"],
+                        )
+                        with gr.Row(equal_height=True, elem_classes=["ys-input-row"]):
+                            text_in = gr.Textbox(
+                                placeholder="अपना सवाल लिखें… / Ask about a scheme…",
+                                show_label=False, scale=5, submit_btn="पूछें / Ask",
+                                container=False, elem_id="ys-question",
+                            )
+                        gr.HTML("<p class='ys-input-hint'>Enter to send · हिंदी, English या Hinglish में पूछें</p>")
+                        suggestions = gr.Dataset(
+                            components=[gr.Textbox(visible=False)], samples=[[e] for e in EXAMPLES],
+                            label="शुरू करें / A little inspiration", samples_per_page=6,
+                            elem_id="ys-suggestions",
+                        )
+                        clear = gr.Button("नई बातचीत / New conversation", size="sm",
+                                          variant="secondary", elem_classes=["ys-clear-btn"])
+                    with gr.Column(scale=1, min_width=280, elem_classes=["ys-side-panel"]):
+                        gr.HTML("<div class='ys-section-heading'><span class='ys-eyebrow'>MAKE IT YOURS</span><h3>आपकी भाषा, आपका तरीका।</h3><p>Your language. Your way.</p></div>")
+                        lang = gr.Radio(LANG_CHOICES, value="Auto", label="जवाब की भाषा / Answer language",
+                                        elem_classes=["ys-language"])
+                        gr.HTML("<div class='ys-section-heading ys-voice-heading'><span class='ys-eyebrow'>VOICE ASSISTANT</span><h3>बोलकर पूछें</h3><p>Record your question and stop.<br>Your answer will appear in the chat.</p></div>")
+                        mic = gr.Audio(sources=["microphone", "upload"], type="filepath",
+                                       label="रिकॉर्ड करें / Record or upload", elem_classes=["ys-mic-wrap"])
+                        audio_out = gr.Audio(label="जवाब सुनें / Listen to the answer", autoplay=True,
+                                             interactive=False, type="filepath")
+                        with gr.Accordion("Response details / तकनीकी जानकारी", open=False):
+                            latency = gr.HTML("")
+                        gr.HTML("<div class='ys-tip'><b>Your conversation remembers</b><p>Describe yourself, then ask for the support you need. You can correct a detail in your next message.</p><p>Type <b>my profile</b> to review your details or <b>reset profile</b> to clear them. नई बातचीत से जानकारी भी मिट जाएगी।</p></div>")
 
-            with gr.Tab("🔎 योजना खोजें / Find schemes", id="find"):
-                gr.Markdown("अपने बारे में चुनें — हम आपके लिए योजनाएं ढूंढेंगे। "
-                            "*Tell us about yourself and we'll list schemes you may qualify for.*")
-                f_aud = gr.CheckboxGroup(aud_choices, label="आप कौन हैं? / Who are you?")
+            # ══════════════════════════════════════════════════════════════
+            # TAB 2 · Discover / Find schemes
+            # ══════════════════════════════════════════════════════════════
+            with gr.Tab("योजना खोजें / Find schemes", id="find"):
+                gr.HTML("""
+                <div class="ys-discover-intro">
+                  <span class="ys-eyebrow">PERSONALISED DISCOVERY</span><h2>आपके लिए सही योजना।</h2><b>अपने बारे में बताएं</b> और हम आपके लिए सही सरकारी योजनाएं ढूंढेंगे।<br>
+                  <span style="font-size:0.85rem;color:#64748b">
+                  Tell us about yourself — we'll match government schemes you may qualify for.
+                  </span>
+                </div>""")
+
+                f_aud = gr.CheckboxGroup(
+                    aud_choices,
+                    label="👤  आप कौन हैं? / Who are you?",
+                    elem_classes=["ys-choice-group"],
+                )
+                f_state = gr.Dropdown(
+                    choices=[(f"{hi} / {en}", en) for en, hi in STATES.items()],
+                    value=None, label="राज्य / State or Union Territory",
+                    info="Choose your residence to include covered state schemes. Coverage is still expanding.",
+                )
                 with gr.Row():
-                    f_age = gr.Number(label="उम्र / Age", precision=0, minimum=0, maximum=120)
-                    f_gender = gr.Radio(["महिला / Female", "पुरुष / Male", "बताना नहीं / Prefer not"],
-                                        label="लिंग / Gender", value="बताना नहीं / Prefer not")
-                f_need = gr.CheckboxGroup(need_choices, label="आपको क्या चाहिए? / What do you need?")
-                f_btn = gr.Button("योजनाएं दिखाएं / Show schemes", variant="primary")
+                    f_age = gr.Number(
+                        label="🎂  उम्र / Age",
+                        precision=0, minimum=0, maximum=120,
+                    )
+                    f_gender = gr.Radio(
+                        ["महिला / Female", "पुरुष / Male", "बताना नहीं / Prefer not"],
+                        label="⚧  लिंग / Gender",
+                        value="बताना नहीं / Prefer not",
+                        elem_classes=["ys-choice-group"],
+                    )
+                f_need = gr.CheckboxGroup(
+                    need_choices,
+                    label="🎯  आपको क्या चाहिए? / What do you need?",
+                    elem_classes=["ys-choice-group"],
+                )
+                f_btn = gr.Button(
+                    "योजनाएं दिखाएं / Find my schemes",
+                    variant="primary",
+                    size="lg",
+                )
 
-            with gr.Tab("ℹ️ जानकारी / About", id="about"):
+            # ══════════════════════════════════════════════════════════════
+            # TAB 3 · About
+            # ══════════════════════════════════════════════════════════════
+            with gr.Tab("जानकारी / About", id="about"):
                 about = gr.HTML()
 
-        outs = [chatbot, state, text_in, audio_out, latency, suggestions]
-        text_in.submit(on_text, [text_in, chatbot, state, lang], outs)
-        voice_outs = [chatbot, state, mic, audio_out, latency, suggestions]
-        mic.stop_recording(on_voice, [mic, chatbot, state, lang], voice_outs)
-        mic.upload(on_voice, [mic, chatbot, state, lang], voice_outs)
+        gr.HTML("<footer class='ys-footer'><span>जनसेतु <b> / </b> Making information accessible.</span><span>Independent assistant · Verify details with official sources.</span></footer>")
+
+        # ── Wire events ──
+        outs       = [chatbot, state, text_in,  audio_out, latency, suggestions]
+        voice_outs = [chatbot, state, mic,       audio_out, latency, suggestions]
+
+        text_in.submit(on_text,       [text_in,  chatbot, state, lang], outs)
+        mic.stop_recording(on_voice,  [mic,      chatbot, state, lang], voice_outs)
+        mic.upload(on_voice,          [mic,      chatbot, state, lang], voice_outs)
         suggestions.click(on_suggestion, [suggestions, chatbot, state, lang], outs)
-        f_btn.click(on_discover, [f_aud, f_age, f_need, f_gender, chatbot, state, lang],
-                    [chatbot, state, tabs, audio_out, suggestions])
+        f_btn.click(
+            on_discover,
+            [f_aud, f_age, f_need, f_gender, chatbot, state, lang, f_state],
+            [chatbot, state, tabs, audio_out, suggestions],
+        )
         chatbot.like(on_like, [chatbot], None)
-        clear.click(on_clear, [state], [chatbot, state, audio_out, latency, suggestions])
+        clear.click(on_clear, [state], [chatbot, state, audio_out, latency, suggestions]).then(
+            lambda: ("", None), None, [text_in, mic])
         demo.load(_about_html, None, about)
+
     return demo
 
 
@@ -335,7 +376,7 @@ def _theme() -> gr.themes.Base:
     which is a network request (and a slow, broken font) when offline."""
     system = ["ui-sans-serif", "system-ui", "-apple-system", "Segoe UI", "Noto Sans",
               "Noto Sans Devanagari", "sans-serif"]
-    return gr.themes.Soft(primary_hue="orange", secondary_hue="green", font=system,
+    return gr.themes.Base(primary_hue="emerald", secondary_hue="slate", neutral_hue="slate", font=system,
                           font_mono=["ui-monospace", "SFMono-Regular", "Menlo", "monospace"])
 
 
@@ -347,7 +388,7 @@ def launch_gradio(share: bool = False, server_name: str | None = None,
     host = server_name or GRADIO_SERVER_NAME
     port = server_port or GRADIO_SERVER_PORT
 
-    print("Starting Yojana Sahayak — loading knowledge base, search index and speech models…")
+    print("Starting JanSetu — loading knowledge base, search index and speech models…")
     t = time.time()
     status = _get_pipeline().warmup(speech=True)   # first question is fast, voice included
     voice = "ready" if status.get("asr") else "unavailable (text only)"
@@ -359,7 +400,7 @@ def launch_gradio(share: bool = False, server_name: str | None = None,
     demo = build_app()
     demo.queue(default_concurrency_limit=2)
     demo.launch(share=share, server_name=host, server_port=port, css=CSS, theme=_theme(),
-                quiet=True, show_error=False, footer_links=[])
+                quiet=True, show_error=False, footer_links=[], head=LOADER_SCRIPT)
 
 
 if __name__ == "__main__":

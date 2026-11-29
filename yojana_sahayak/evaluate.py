@@ -91,7 +91,7 @@ def run(path: str = GOLDEN_PATH) -> dict:
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Evaluate Yojana Sahayak on the golden set.")
+    ap = argparse.ArgumentParser(description="Evaluate JanSetu on the golden set.")
     ap.add_argument("--golden", default=GOLDEN_PATH)
     ap.add_argument("--min-pass", type=float, default=0.0, help="exit 1 if pass rate is lower")
     ap.add_argument("--out", default=str(Path(GOLDEN_PATH).with_name("golden_report.json")))

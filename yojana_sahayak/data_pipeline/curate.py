@@ -1,5 +1,5 @@
 """
-Dataset curation for the Yojana Sahayak instruction corpus.
+Dataset curation for the JanSetu instruction corpus.
 
 Turns the raw template-generated pairs into a clean, contamination-free,
 documented training set. Runs fully offline — exact + near-duplicate (MinHash/LSH)
@@ -24,6 +24,7 @@ import hashlib
 import json
 import random
 import re
+import sys
 from collections import Counter, defaultdict
 from pathlib import Path
 from typing import Iterable
@@ -351,7 +352,7 @@ def build_dataset_card(report: dict, version: str) -> str:
     after = report["contamination_after"]
     tr, ev = report["train"], report["eval"]
     sources = report.get("sources", [])
-    return f"""# Yojana Sahayak Instruct — Curated (v{version})
+    return f"""# JanSetu Instruct — Curated (v{version})
 
 Bilingual (English + Hindi/Hinglish) instruction-tuning corpus on Indian
 government welfare schemes, curated for de-duplication and benchmark integrity.
@@ -407,6 +408,11 @@ def curate(
 ) -> dict:
     """Run the full curation pipeline and write splits, report, and card."""
     out = Path(out_dir)
+
+    missing = [p for p in inputs if not Path(p).exists()]
+    if missing:
+        msg = f"Input file(s) not found: {', '.join(missing)}. Download the raw dataset or run extract -> generate_qa first."
+        raise FileNotFoundError(msg)
 
     per_file = [load_jsonl(p) for p in inputs]
     rows: list[dict] = [r for chunk in per_file for r in chunk]
@@ -478,7 +484,7 @@ def curate(
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="Curate the Yojana Sahayak instruction corpus.")
+    ap = argparse.ArgumentParser(description="Curate the JanSetu instruction corpus.")
     ap.add_argument(
         "--input",
         nargs="+",
@@ -497,15 +503,19 @@ def main() -> None:
     ap.add_argument("--version", default="2.0")
     args = ap.parse_args()
 
-    curate(
-        inputs=args.input,
-        out_dir=args.out,
-        eval_frac=args.eval_frac,
-        seed=args.seed,
-        near_threshold=args.near_threshold,
-        use_semantic=args.semantic,
-        version=args.version,
-    )
+    try:
+        curate(
+            inputs=args.input,
+            out_dir=args.out,
+            eval_frac=args.eval_frac,
+            seed=args.seed,
+            near_threshold=args.near_threshold,
+            use_semantic=args.semantic,
+            version=args.version,
+        )
+    except FileNotFoundError as exc:
+        print(f"Error: {exc}", file=sys.stderr)
+        sys.exit(1)
 
 
 if __name__ == "__main__":

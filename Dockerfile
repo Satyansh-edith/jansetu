@@ -1,5 +1,5 @@
 # ============================================================================
-# Yojana Sahayak — web app (default) or MCP server, fully offline at runtime.
+# JanSetu — web app (default) or MCP server, fully offline at runtime.
 # Linux backends: faster-whisper (ASR) + espeak-ng (TTS). MLX is macOS-only.
 # ============================================================================
 FROM python:3.11-slim

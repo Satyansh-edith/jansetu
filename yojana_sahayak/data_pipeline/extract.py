@@ -83,6 +83,13 @@ def parse_scheme(text: str, filename: str) -> dict:
 
 
 def extract_all(pdf_dir: str = "./raw_pdfs") -> list[dict]:
+    import sys
+    try:
+        import fitz  # noqa: F401
+    except ImportError:
+        print("Error: PyMuPDF is required for PDF extraction. Run: pip install pymupdf", file=sys.stderr)
+        return []
+
     from tqdm import tqdm
 
     pdf_files = sorted(Path(pdf_dir).rglob("*.pdf"))

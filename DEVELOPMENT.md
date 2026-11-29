@@ -1,6 +1,6 @@
 # Development guide
 
-How Yojana Sahayak is built, why it is built that way, and how to change it safely.
+How JanSetu is built, why it is built that way, and how to change it safely.
 For installing and using the app, see [README.md](README.md).
 
 ---

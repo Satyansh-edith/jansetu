@@ -43,6 +43,12 @@ class Scheme:
     gender: str = "any"
     review: list[str] = field(default_factory=list)
     requires: list[str] = field(default_factory=list)   # user must be one of these
+    level: str = "central"
+    states: list[str] = field(default_factory=list)
+    checked: str | None = None
+    sources: list[str] = field(default_factory=list)
+    application_url: str | None = None
+    review_note: dict = field(default_factory=dict)
 
     def text(self, field_name: str, lang: str) -> str:
         entry = self.fields.get(field_name) or {}
@@ -66,7 +72,17 @@ class KnowledgeBase:
 def load_kb(path: str = KB_PATH) -> KnowledgeBase:
     raw = json.loads(Path(path).read_text(encoding="utf-8"))
     schemes = []
+    seen = set()
     for s in raw["schemes"]:
+        from yojana_sahayak.locations import STATES
+        if s["id"] in seen:
+            raise ValueError(f"Duplicate KB scheme id: {s['id']}")
+        seen.add(s["id"])
+        level, states = s.get("level", "central"), s.get("states", [])
+        if level not in {"central", "state"} or (level == "state" and not states):
+            raise ValueError(f"Invalid jurisdiction for {s['id']}")
+        if any(state not in STATES for state in states) or (level == "central" and states):
+            raise ValueError(f"Invalid states for {s['id']}")
         missing = [f for f in FIELDS if f not in s["fields"]]
         if missing:
             raise ValueError(f"KB scheme {s['id']} missing fields {missing}")
@@ -77,6 +93,9 @@ def load_kb(path: str = KB_PATH) -> KnowledgeBase:
             min_age=s.get("min_age"), max_age=s.get("max_age"),
             gender=s.get("gender", "any"), review=s.get("review", []),
             requires=s.get("requires", []),
+            level=level, states=states, checked=s.get("checked"),
+            sources=s.get("sources", [s["source_url"]]), application_url=s.get("application_url"),
+            review_note=s.get("review_note", {}),
         ))
     return KnowledgeBase(version=raw["version"], as_of=raw["as_of"], schemes=schemes)
 

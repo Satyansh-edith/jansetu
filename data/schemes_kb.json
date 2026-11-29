@@ -1,7 +1,7 @@
 {
-  "version": "2026.11.2",
+  "version": "2026.11.3",
   "as_of": "2026-11",
-  "note": "Hand-curated facts for major central schemes, web-checked on 2026-11-23 against PIB releases, official portals and news reports. Rules and amounts change: every answer shows its source so users can confirm on the official site. 'review' lists facts that changed recently or are pending.",
+  "note": "Central and state catalogue. New entries source-checked 2026-11-29; legacy checked dates retained. Summaries are informational, not complete eligibility decisions. Application availability is not verified.",
   "schemes": [
     {
       "id": "pm-kisan",
@@ -1416,6 +1416,712 @@
         }
       },
       "checked": "2026-11-23"
+    },
+    {
+      "id": "pm-vidyalaxmi",
+      "name": {
+        "en": "PM Vidyalaxmi",
+        "hi": "पीएम विद्यालक्ष्मी"
+      },
+      "aliases": [
+        "PM Vidyalaxmi",
+        "पीएम विद्यालक्ष्मी"
+      ],
+      "audience": [
+        "student"
+      ],
+      "needs": [
+        "education",
+        "loan"
+      ],
+      "requires": [],
+      "gender": "any",
+      "min_age": null,
+      "max_age": null,
+      "level": "central",
+      "states": [],
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2290079&lang=2&reg=48",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2290079&lang=2&reg=48"
+      ],
+      "checked": "2026-11-29",
+      "summary": {
+        "en": "Collateral-free education loans; eligible families with income up to ₹8 lakh may receive 3% interest support on loans up to ₹10 lakh.",
+        "hi": "बिना संपार्श्विक शिक्षा ऋण; ₹8 लाख तक पारिवारिक आय पर पात्र छात्रों को ₹10 लाख तक ऋण पर 3% ब्याज सहायता।"
+      },
+      "fields": {
+        "description": {
+          "en": "PM Vidyalaxmi supports eligible citizens through government welfare assistance.",
+          "hi": "पीएम विद्यालक्ष्मी पात्र नागरिकों को सरकारी सहायता प्रदान करती है।"
+        },
+        "eligibility": {
+          "en": "Merit admission to a designated quality higher education institution; management quota excluded. Interest support has separate income and scholarship conditions.",
+          "hi": "निर्धारित उच्च शिक्षण संस्थान में मेरिट से प्रवेश आवश्यक; मैनेजमेंट कोटा शामिल नहीं। ब्याज सहायता के लिए अलग आय और छात्रवृत्ति शर्तें हैं।"
+        },
+        "benefits": {
+          "en": "Collateral-free education loans; eligible families with income up to ₹8 lakh may receive 3% interest support on loans up to ₹10 lakh.",
+          "hi": "बिना संपार्श्विक शिक्षा ऋण; ₹8 लाख तक पारिवारिक आय पर पात्र छात्रों को ₹10 लाख तक ऋण पर 3% ब्याज सहायता।"
+        },
+        "application_process": {
+          "en": "Apply through the official PM Vidyalaxmi portal and your participating bank; confirm the institution list.",
+          "hi": "आधिकारिक पीएम विद्यालक्ष्मी पोर्टल और भागीदार बैंक से आवेदन करें; संस्थानों की सूची जांचें।"
+        }
+      },
+      "review": [
+        "Confirm full current rules and application availability."
+      ],
+      "review_note": {
+        "en": "Informational summary; confirm all conditions and application availability with the official authority.",
+        "hi": "यह जानकारी का सार है; पूरी शर्तें और आवेदन उपलब्धता आधिकारिक प्राधिकरण से जांचें।"
+      }
+    },
+    {
+      "id": "pm-sym",
+      "name": {
+        "en": "PM Shram Yogi Maan-Dhan",
+        "hi": "पीएम श्रम योगी मानधन"
+      },
+      "aliases": [
+        "PM Shram Yogi Maan-Dhan",
+        "पीएम श्रम योगी मानधन"
+      ],
+      "audience": [
+        "rural_worker",
+        "artisan",
+        "street_vendor"
+      ],
+      "needs": [
+        "pension"
+      ],
+      "requires": [],
+      "gender": "any",
+      "min_age": 18,
+      "max_age": 40,
+      "level": "central",
+      "states": [],
+      "source_url": "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=153849&lang=1&reg=3",
+      "sources": [
+        "https://www.pib.gov.in/PressNoteDetails.aspx?ModuleId=3&NoteId=153849&lang=1&reg=3"
+      ],
+      "checked": "2026-11-29",
+      "summary": {
+        "en": "Contributory pension of ₹3,000 monthly from age 60; worker contributions depend on entry age, with matching government contribution.",
+        "hi": "अंशदायी योजना में 60 वर्ष से ₹3,000 मासिक पेंशन; प्रवेश आयु अनुसार योगदान और सरकार का समान योगदान।"
+      },
+      "fields": {
+        "description": {
+          "en": "PM Shram Yogi Maan-Dhan supports eligible citizens through government welfare assistance.",
+          "hi": "पीएम श्रम योगी मानधन पात्र नागरिकों को सरकारी सहायता प्रदान करती है।"
+        },
+        "eligibility": {
+          "en": "Unorganised workers aged 18–40, monthly income up to ₹15,000; income taxpayers and EPFO/ESIC/NPS members excluded.",
+          "hi": "18–40 वर्ष के असंगठित श्रमिक, मासिक आय ₹15,000 तक; आयकरदाता और EPFO/ESIC/NPS सदस्य शामिल नहीं।"
+        },
+        "benefits": {
+          "en": "Contributory pension of ₹3,000 monthly from age 60; worker contributions depend on entry age, with matching government contribution.",
+          "hi": "अंशदायी योजना में 60 वर्ष से ₹3,000 मासिक पेंशन; प्रवेश आयु अनुसार योगदान और सरकार का समान योगदान।"
+        },
+        "application_process": {
+          "en": "Visit a CSC with Aadhaar and bank details; check contribution and exclusion rules before enrolling.",
+          "hi": "आधार और बैंक विवरण लेकर CSC जाएं; पंजीकरण से पहले अंशदान और अपात्रता नियम जांचें।"
+        }
+      },
+      "review": [
+        "Confirm full current rules and application availability."
+      ],
+      "review_note": {
+        "en": "Informational summary; confirm all conditions and application availability with the official authority.",
+        "hi": "यह जानकारी का सार है; पूरी शर्तें और आवेदन उपलब्धता आधिकारिक प्राधिकरण से जांचें।"
+      }
+    },
+    {
+      "id": "national-family-benefit",
+      "name": {
+        "en": "National Family Benefit Scheme",
+        "hi": "राष्ट्रीय पारिवारिक लाभ योजना"
+      },
+      "aliases": [
+        "National Family Benefit Scheme",
+        "राष्ट्रीय पारिवारिक लाभ योजना"
+      ],
+      "audience": [
+        "poor"
+      ],
+      "needs": [
+        "income"
+      ],
+      "requires": [],
+      "gender": "any",
+      "min_age": null,
+      "max_age": null,
+      "level": "central",
+      "states": [],
+      "source_url": "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2210378&lang=2&reg=3",
+      "sources": [
+        "https://www.pib.gov.in/PressReleasePage.aspx?PRID=2210378&lang=2&reg=3"
+      ],
+      "checked": "2026-11-29",
+      "summary": {
+        "en": "One-time household assistance of ₹20,000 under NSAP.",
+        "hi": "एनएसएपी के अंतर्गत परिवार को एक बार ₹20,000 सहायता।"
+      },
+      "fields": {
+        "description": {
+          "en": "National Family Benefit Scheme supports eligible citizens through government welfare assistance.",
+          "hi": "राष्ट्रीय पारिवारिक लाभ योजना पात्र नागरिकों को सरकारी सहायता प्रदान करती है।"
+        },
+        "eligibility": {
+          "en": "BPL household after the death of its primary breadwinner aged 18–59; the age condition concerns the deceased, not the applicant.",
+          "hi": "18–59 वर्ष के मुख्य कमाने वाले सदस्य की मृत्यु पर बीपीएल परिवार; आयु शर्त मृत सदस्य की है, आवेदक की नहीं।"
+        },
+        "benefits": {
+          "en": "One-time household assistance of ₹20,000 under NSAP.",
+          "hi": "एनएसएपी के अंतर्गत परिवार को एक बार ₹20,000 सहायता।"
+        },
+        "application_process": {
+          "en": "Ask the local NSAP implementing office for the state application route and evidence required for the death and BPL status.",
+          "hi": "स्थानीय एनएसएपी कार्यालय से राज्य की आवेदन प्रक्रिया और मृत्यु तथा बीपीएल स्थिति के प्रमाण पूछें।"
+        }
+      },
+      "review": [
+        "Confirm full current rules and application availability."
+      ],
+      "review_note": {
+        "en": "Informational summary; confirm all conditions and application availability with the official authority.",
+        "hi": "यह जानकारी का सार है; पूरी शर्तें और आवेदन उपलब्धता आधिकारिक प्राधिकरण से जांचें।"
+      }
+    },
+    {
+      "id": "rashtriya-vayoshri",
+      "name": {
+        "en": "Rashtriya Vayoshri Yojana",
+        "hi": "राष्ट्रीय वयोश्री योजना"
+      },
+      "aliases": [
+        "Rashtriya Vayoshri Yojana",
+        "राष्ट्रीय वयोश्री योजना"
+      ],
+      "audience": [
+        "senior"
+      ],
+      "needs": [
+        "health"
+      ],
+      "requires": [],
+      "gender": "any",
+      "min_age": null,
+      "max_age": null,
+      "level": "central",
+      "states": [],
+      "source_url": "https://alimco.in/content/5231_1_FAQ",
+      "sources": [
+        "https://alimco.in/content/5231_1_FAQ"
+      ],
+      "checked": "2026-11-29",
+      "summary": {
+        "en": "Assessed assistive devices to support mobility and daily living.",
+        "hi": "आकलन के आधार पर चलने-फिरने और दैनिक जीवन के लिए सहायक उपकरण।"
+      },
+      "fields": {
+        "description": {
+          "en": "Rashtriya Vayoshri Yojana supports eligible citizens through government welfare assistance.",
+          "hi": "राष्ट्रीय वयोश्री योजना पात्र नागरिकों को सरकारी सहायता प्रदान करती है।"
+        },
+        "eligibility": {
+          "en": "Older people with age-related infirmities and limited income; confirm the ₹15,000 monthly income threshold and assessment requirements with ALIMCO.",
+          "hi": "उम्र संबंधी कठिनाइयों वाले कम आय के बुजुर्ग; ₹15,000 मासिक आय सीमा और आकलन की शर्तें एलिम्को से जांचें।"
+        },
+        "benefits": {
+          "en": "Assessed assistive devices to support mobility and daily living.",
+          "hi": "आकलन के आधार पर चलने-फिरने और दैनिक जीवन के लिए सहायक उपकरण।"
+        },
+        "application_process": {
+          "en": "Visit an ALIMCO assessment camp or service centre with identity and income evidence.",
+          "hi": "पहचान और आय प्रमाण लेकर एलिम्को आकलन शिविर या सेवा केंद्र जाएं।"
+        }
+      },
+      "review": [
+        "Confirm full current rules and application availability."
+      ],
+      "review_note": {
+        "en": "Informational summary; confirm all conditions and application availability with the official authority.",
+        "hi": "यह जानकारी का सार है; पूरी शर्तें और आवेदन उपलब्धता आधिकारिक प्राधिकरण से जांचें।"
+      }
+    },
+    {
+      "id": "mp-ladli-behna",
+      "name": {
+        "en": "Mukhyamantri Ladli Behna Yojana",
+        "hi": "मुख्यमंत्री लाड़ली बहना योजना"
+      },
+      "aliases": [
+        "Mukhyamantri Ladli Behna Yojana",
+        "मुख्यमंत्री लाड़ली बहना योजना"
+      ],
+      "audience": [
+        "woman"
+      ],
+      "needs": [
+        "income"
+      ],
+      "requires": [],
+      "gender": "female",
+      "min_age": null,
+      "max_age": null,
+      "level": "state",
+      "states": [
+        "Madhya Pradesh"
+      ],
+      "source_url": "https://cmladlibahna.mp.gov.in/",
+      "sources": [
+        "https://cmladlibahna.mp.gov.in/"
+      ],
+      "checked": "2026-11-29",
+      "summary": {
+        "en": "₹1,500 monthly for eligible women, subject to pension adjustment rules.",
+        "hi": "पात्र महिलाओं को ₹1,500 मासिक; पेंशन समायोजन नियम लागू।"
+      },
+      "fields": {
+        "description": {
+          "en": "Mukhyamantri Ladli Behna Yojana supports eligible citizens through government welfare assistance.",
+          "hi": "मुख्यमंत्री लाड़ली बहना योजना पात्र नागरिकों को सरकारी सहायता प्रदान करती है।"
+        },
+        "eligibility": {
+          "en": "Resident married women, including widowed/divorced/abandoned women, aged 21 to below 60 on the prescribed date; income and household exclusions apply.",
+          "hi": "निवासी विवाहित, विधवा, तलाकशुदा या परित्यक्ता महिलाएं; निर्धारित तिथि पर 21 से 60 वर्ष से कम आयु। आय और पारिवारिक अपात्रता शर्तें लागू।"
+        },
+        "benefits": {
+          "en": "₹1,500 monthly for eligible women, subject to pension adjustment rules.",
+          "hi": "पात्र महिलाओं को ₹1,500 मासिक; पेंशन समायोजन नियम लागू।"
+        },
+        "application_process": {
+          "en": "Contact the ward or Gram Panchayat for the application window; prepare Samagra ID, Aadhaar e-KYC and a DBT-enabled personal account.",
+          "hi": "आवेदन अवधि के लिए वार्ड या ग्राम पंचायत से संपर्क करें; समग्र आईडी, आधार ई-केवाईसी और डीबीटी वाला व्यक्तिगत खाता तैयार रखें।"
+        }
+      },
+      "review": [
+        "Confirm full current rules and application availability."
+      ],
+      "review_note": {
+        "en": "Informational summary; confirm all conditions and application availability with the official authority.",
+        "hi": "यह जानकारी का सार है; पूरी शर्तें और आवेदन उपलब्धता आधिकारिक प्राधिकरण से जांचें।"
+      }
+    },
+    {
+      "id": "mh-ladki-bahin",
+      "name": {
+        "en": "Mukhyamantri Majhi Ladki Bahin",
+        "hi": "मुख्यमंत्री माझी लाडकी बहीण"
+      },
+      "aliases": [
+        "Mukhyamantri Majhi Ladki Bahin",
+        "मुख्यमंत्री माझी लाडकी बहीण"
+      ],
+      "audience": [
+        "woman"
+      ],
+      "needs": [
+        "income"
+      ],
+      "requires": [],
+      "gender": "female",
+      "min_age": null,
+      "max_age": null,
+      "level": "state",
+      "states": [
+        "Maharashtra"
+      ],
+      "source_url": "https://ladakibahin.maharashtra.gov.in/dashboard",
+      "sources": [
+        "https://ladakibahin.maharashtra.gov.in/dashboard"
+      ],
+      "checked": "2026-11-29",
+      "summary": {
+        "en": "₹1,500 monthly by direct bank transfer for approved beneficiaries.",
+        "hi": "स्वीकृत लाभार्थियों को बैंक खाते में ₹1,500 मासिक।"
+      },
+      "fields": {
+        "description": {
+          "en": "Mukhyamantri Majhi Ladki Bahin supports eligible citizens through government welfare assistance.",
+          "hi": "मुख्यमंत्री माझी लाडकी बहीण पात्र नागरिकों को सरकारी सहायता प्रदान करती है।"
+        },
+        "eligibility": {
+          "en": "Resident women aged 21–65 in the permitted marital categories, including one unmarried woman per family; annual family income at most ₹2.5 lakh and other exclusions apply.",
+          "hi": "21–65 वर्ष की निवासी महिलाएं, निर्धारित वैवाहिक श्रेणियां तथा परिवार की एक अविवाहित महिला; वार्षिक पारिवारिक आय अधिकतम ₹2.5 लाख, अन्य अपात्रताएं लागू।"
+        },
+        "benefits": {
+          "en": "₹1,500 monthly by direct bank transfer for approved beneficiaries.",
+          "hi": "स्वीकृत लाभार्थियों को बैंक खाते में ₹1,500 मासिक।"
+        },
+        "application_process": {
+          "en": "Use the official scheme portal to check current registration and verification instructions; an Aadhaar-linked personal account is required.",
+          "hi": "आधिकारिक पोर्टल पर वर्तमान पंजीकरण और सत्यापन निर्देश जांचें; आधार से जुड़ा व्यक्तिगत बैंक खाता आवश्यक है।"
+        }
+      },
+      "review": [
+        "Confirm full current rules and application availability."
+      ],
+      "review_note": {
+        "en": "Informational summary; confirm all conditions and application availability with the official authority.",
+        "hi": "यह जानकारी का सार है; पूरी शर्तें और आवेदन उपलब्धता आधिकारिक प्राधिकरण से जांचें।"
+      }
+    },
+    {
+      "id": "up-kanya-sumangala",
+      "name": {
+        "en": "Mukhyamantri Kanya Sumangala",
+        "hi": "मुख्यमंत्री कन्या सुमंगला"
+      },
+      "aliases": [
+        "Mukhyamantri Kanya Sumangala",
+        "मुख्यमंत्री कन्या सुमंगला"
+      ],
+      "audience": [
+        "girl_child"
+      ],
+      "needs": [
+        "education"
+      ],
+      "requires": [],
+      "gender": "any",
+      "min_age": null,
+      "max_age": null,
+      "level": "state",
+      "states": [
+        "Uttar Pradesh"
+      ],
+      "source_url": "https://saharanpur.nic.in/scheme/mukhyamantri-kanya-sumangala-scheme/",
+      "sources": [
+        "https://saharanpur.nic.in/scheme/mukhyamantri-kanya-sumangala-scheme/"
+      ],
+      "checked": "2026-11-29",
+      "summary": {
+        "en": "Up to ₹25,000 across six health and education milestones.",
+        "hi": "स्वास्थ्य और शिक्षा के छह चरणों में कुल ₹25,000 तक।"
+      },
+      "fields": {
+        "description": {
+          "en": "Mukhyamantri Kanya Sumangala supports eligible citizens through government welfare assistance.",
+          "hi": "मुख्यमंत्री कन्या सुमंगला पात्र नागरिकों को सरकारी सहायता प्रदान करती है।"
+        },
+        "eligibility": {
+          "en": "Girls from eligible Uttar Pradesh families within the ₹3 lakh income limit; family-size and stage-specific requirements apply.",
+          "hi": "उत्तर प्रदेश के पात्र परिवारों की बेटियां, ₹3 लाख आय सीमा के भीतर; परिवार आकार और चरण की शर्तें लागू।"
+        },
+        "benefits": {
+          "en": "Up to ₹25,000 across six health and education milestones.",
+          "hi": "स्वास्थ्य और शिक्षा के छह चरणों में कुल ₹25,000 तक।"
+        },
+        "application_process": {
+          "en": "Apply through the official MKSY citizen portal with evidence for the relevant milestone.",
+          "hi": "संबंधित चरण के प्रमाण सहित आधिकारिक एमकेएसवाई नागरिक पोर्टल से आवेदन करें।"
+        }
+      },
+      "review": [
+        "Confirm full current rules and application availability."
+      ],
+      "review_note": {
+        "en": "Informational summary; confirm all conditions and application availability with the official authority.",
+        "hi": "यह जानकारी का सार है; पूरी शर्तें और आवेदन उपलब्धता आधिकारिक प्राधिकरण से जांचें।"
+      }
+    },
+    {
+      "id": "odisha-subhadra",
+      "name": {
+        "en": "SUBHADRA",
+        "hi": "सुभद्रा"
+      },
+      "aliases": [
+        "SUBHADRA",
+        "सुभद्रा"
+      ],
+      "audience": [
+        "woman"
+      ],
+      "needs": [
+        "income"
+      ],
+      "requires": [],
+      "gender": "female",
+      "min_age": null,
+      "max_age": null,
+      "level": "state",
+      "states": [
+        "Odisha"
+      ],
+      "source_url": "https://wcd.odisha.gov.in/node/184943",
+      "sources": [
+        "https://wcd.odisha.gov.in/node/184943"
+      ],
+      "checked": "2026-11-29",
+      "summary": {
+        "en": "₹10,000 annually in two instalments during the scheme period, subject to continuing eligibility.",
+        "hi": "योजना अवधि में पात्रता बने रहने पर दो किस्तों में ₹10,000 वार्षिक।"
+      },
+      "fields": {
+        "description": {
+          "en": "SUBHADRA supports eligible citizens through government welfare assistance.",
+          "hi": "सुभद्रा पात्र नागरिकों को सरकारी सहायता प्रदान करती है।"
+        },
+        "eligibility": {
+          "en": "Odisha women aged 21 to below 60 on the qualifying date; NFSA/SFSS coverage or family income up to ₹2.5 lakh, subject to exclusions.",
+          "hi": "निर्धारित तिथि पर 21 से 60 वर्ष से कम आयु की ओडिशा महिलाएं; NFSA/SFSS कवरेज या ₹2.5 लाख तक पारिवारिक आय, अपात्रता शर्तें लागू।"
+        },
+        "benefits": {
+          "en": "₹10,000 annually in two instalments during the scheme period, subject to continuing eligibility.",
+          "hi": "योजना अवधि में पात्रता बने रहने पर दो किस्तों में ₹10,000 वार्षिक।"
+        },
+        "application_process": {
+          "en": "Check the official SUBHADRA portal for the current application window and e-KYC instructions.",
+          "hi": "वर्तमान आवेदन अवधि और ई-केवाईसी निर्देश आधिकारिक सुभद्रा पोर्टल पर जांचें।"
+        }
+      },
+      "review": [
+        "Confirm full current rules and application availability."
+      ],
+      "review_note": {
+        "en": "Informational summary; confirm all conditions and application availability with the official authority.",
+        "hi": "यह जानकारी का सार है; पूरी शर्तें और आवेदन उपलब्धता आधिकारिक प्राधिकरण से जांचें।"
+      }
+    },
+    {
+      "id": "tn-pudhumai-penn",
+      "name": {
+        "en": "Pudhumai Penn",
+        "hi": "पुधुमई पेन"
+      },
+      "aliases": [
+        "Pudhumai Penn",
+        "पुधुमई पेन"
+      ],
+      "audience": [
+        "student",
+        "woman"
+      ],
+      "needs": [
+        "education"
+      ],
+      "requires": [],
+      "gender": "female",
+      "min_age": null,
+      "max_age": null,
+      "level": "state",
+      "states": [
+        "Tamil Nadu"
+      ],
+      "source_url": "https://www.tils.tn.gov.in/schemes",
+      "sources": [
+        "https://www.tils.tn.gov.in/schemes"
+      ],
+      "checked": "2026-11-29",
+      "summary": {
+        "en": "₹1,000 monthly education assistance by DBT.",
+        "hi": "डीबीटी द्वारा ₹1,000 मासिक शिक्षा सहायता।"
+      },
+      "fields": {
+        "description": {
+          "en": "Pudhumai Penn supports eligible citizens through government welfare assistance.",
+          "hi": "पुधुमई पेन पात्र नागरिकों को सरकारी सहायता प्रदान करती है।"
+        },
+        "eligibility": {
+          "en": "Female higher-education students who studied Classes 6–12 in government schools or eligible Tamil-medium aided schools; institution verification required.",
+          "hi": "सरकारी या पात्र तमिल माध्यम सहायता प्राप्त स्कूलों में कक्षा 6–12 पढ़ी उच्च शिक्षा की छात्राएं; संस्थान सत्यापन आवश्यक।"
+        },
+        "benefits": {
+          "en": "₹1,000 monthly education assistance by DBT.",
+          "hi": "डीबीटी द्वारा ₹1,000 मासिक शिक्षा सहायता।"
+        },
+        "application_process": {
+          "en": "Apply through UMIS with your college; prepare school-study evidence, admission proof, Aadhaar and bank details.",
+          "hi": "कॉलेज की सहायता से UMIS में आवेदन करें; स्कूल प्रमाण, प्रवेश प्रमाण, आधार और बैंक विवरण तैयार रखें।"
+        }
+      },
+      "review": [
+        "Confirm full current rules and application availability."
+      ],
+      "review_note": {
+        "en": "Informational summary; confirm all conditions and application availability with the official authority.",
+        "hi": "यह जानकारी का सार है; पूरी शर्तें और आवेदन उपलब्धता आधिकारिक प्राधिकरण से जांचें।"
+      }
+    },
+    {
+      "id": "wb-kanyashree",
+      "name": {
+        "en": "Kanyashree Prakalpa",
+        "hi": "कन्याश्री प्रकल्प"
+      },
+      "aliases": [
+        "Kanyashree Prakalpa",
+        "कन्याश्री प्रकल्प"
+      ],
+      "audience": [
+        "girl_child",
+        "student"
+      ],
+      "needs": [
+        "education"
+      ],
+      "requires": [],
+      "gender": "any",
+      "min_age": null,
+      "max_age": null,
+      "level": "state",
+      "states": [
+        "West Bengal"
+      ],
+      "source_url": "https://wb.gov.in/duare_sarkar/Kanyashree.pdf",
+      "sources": [
+        "https://wb.gov.in/duare_sarkar/Kanyashree.pdf"
+      ],
+      "checked": "2026-11-29",
+      "summary": {
+        "en": "K1 annual incentive ₹1,000; K2 one-time grant ₹25,000, subject to component eligibility.",
+        "hi": "घटक की पात्रता अनुसार K1 में ₹1,000 वार्षिक; K2 में एक बार ₹25,000।"
+      },
+      "fields": {
+        "description": {
+          "en": "Kanyashree Prakalpa supports eligible citizens through government welfare assistance.",
+          "hi": "कन्याश्री प्रकल्प पात्र नागरिकों को सरकारी सहायता प्रदान करती है।"
+        },
+        "eligibility": {
+          "en": "Unmarried West Bengal girls continuing education; K1 and K2 have distinct age and study requirements. Confirm current income rules with the institution.",
+          "hi": "पढ़ाई जारी रखने वाली पश्चिम बंगाल की अविवाहित लड़कियां; K1 और K2 की आयु तथा पढ़ाई शर्तें अलग हैं। वर्तमान आय नियम संस्थान से जांचें।"
+        },
+        "benefits": {
+          "en": "K1 annual incentive ₹1,000; K2 one-time grant ₹25,000, subject to component eligibility.",
+          "hi": "घटक की पात्रता अनुसार K1 में ₹1,000 वार्षिक; K2 में एक बार ₹25,000।"
+        },
+        "application_process": {
+          "en": "Apply through your educational institution with birth, marital-status and personal bank-account evidence.",
+          "hi": "जन्म, वैवाहिक स्थिति और व्यक्तिगत बैंक खाते के प्रमाण सहित शिक्षण संस्थान से आवेदन करें।"
+        }
+      },
+      "review": [
+        "Confirm full current rules and application availability."
+      ],
+      "review_note": {
+        "en": "Official pages differ on income conditions; ask the institution to confirm current K1/K2 rules.",
+        "hi": "आधिकारिक पृष्ठों में आय शर्तों पर अंतर है; वर्तमान K1/K2 नियम संस्थान से जांचें।"
+      }
+    },
+    {
+      "id": "wb-swasthya-sathi",
+      "name": {
+        "en": "Swasthya Sathi",
+        "hi": "स्वास्थ्य साथी"
+      },
+      "aliases": [
+        "Swasthya Sathi",
+        "स्वास्थ्य साथी"
+      ],
+      "audience": [
+        "everyone"
+      ],
+      "needs": [
+        "health"
+      ],
+      "requires": [],
+      "gender": "any",
+      "min_age": null,
+      "max_age": null,
+      "level": "state",
+      "states": [
+        "West Bengal"
+      ],
+      "source_url": "https://coochbehar.gov.in/swasthya-sathi/",
+      "sources": [
+        "https://coochbehar.gov.in/swasthya-sathi/"
+      ],
+      "checked": "2026-11-29",
+      "summary": {
+        "en": "Cashless covered hospital treatment up to ₹5 lakh per family annually.",
+        "hi": "सूचीबद्ध अस्पताल उपचार के लिए परिवार को सालाना ₹5 लाख तक कैशलेस कवरेज।"
+      },
+      "fields": {
+        "description": {
+          "en": "Swasthya Sathi supports eligible citizens through government welfare assistance.",
+          "hi": "स्वास्थ्य साथी पात्र नागरिकों को सरकारी सहायता प्रदान करती है।"
+        },
+        "eligibility": {
+          "en": "West Bengal residents; other government health cover or salary medical allowance may exclude a household. Confirm enrolment eligibility.",
+          "hi": "पश्चिम बंगाल निवासी; दूसरी सरकारी स्वास्थ्य योजना या वेतन में चिकित्सा भत्ते से अपात्रता हो सकती है। पंजीकरण पात्रता जांचें।"
+        },
+        "benefits": {
+          "en": "Cashless covered hospital treatment up to ₹5 lakh per family annually.",
+          "hi": "सूचीबद्ध अस्पताल उपचार के लिए परिवार को सालाना ₹5 लाख तक कैशलेस कवरेज।"
+        },
+        "application_process": {
+          "en": "Submit Form B through the local enrolment authority; prepare identity and residence evidence for verification.",
+          "hi": "स्थानीय पंजीकरण प्राधिकरण को फॉर्म बी दें; सत्यापन के लिए पहचान और निवास प्रमाण तैयार रखें।"
+        }
+      },
+      "review": [
+        "Confirm full current rules and application availability."
+      ],
+      "review_note": {
+        "en": "Informational summary; confirm all conditions and application availability with the official authority.",
+        "hi": "यह जानकारी का सार है; पूरी शर्तें और आवेदन उपलब्धता आधिकारिक प्राधिकरण से जांचें।"
+      }
+    },
+    {
+      "id": "bihar-student-credit",
+      "name": {
+        "en": "Bihar Student Credit Card",
+        "hi": "बिहार स्टूडेंट क्रेडिट कार्ड"
+      },
+      "aliases": [
+        "Bihar Student Credit Card",
+        "बिहार स्टूडेंट क्रेडिट कार्ड"
+      ],
+      "audience": [
+        "student"
+      ],
+      "needs": [
+        "education",
+        "loan"
+      ],
+      "requires": [],
+      "gender": "any",
+      "min_age": null,
+      "max_age": null,
+      "level": "state",
+      "states": [
+        "Bihar"
+      ],
+      "source_url": "https://tirhutdivision.nic.in/scheme/bihar-student-credit-card-scheme/",
+      "sources": [
+        "https://tirhutdivision.nic.in/scheme/bihar-student-credit-card-scheme/"
+      ],
+      "checked": "2026-11-29",
+      "summary": {
+        "en": "Education loans up to ₹4 lakh for approved study expenses; verify current sanction and repayment terms.",
+        "hi": "स्वीकृत पढ़ाई खर्च के लिए ₹4 लाख तक शिक्षा ऋण; वर्तमान स्वीकृति और भुगतान शर्तें जांचें।"
+      },
+      "fields": {
+        "description": {
+          "en": "Bihar Student Credit Card supports eligible citizens through government welfare assistance.",
+          "hi": "बिहार स्टूडेंट क्रेडिट कार्ड पात्र नागरिकों को सरकारी सहायता प्रदान करती है।"
+        },
+        "eligibility": {
+          "en": "Bihar students admitted to an approved higher-education course; prior qualification, age and other assistance rules require verification.",
+          "hi": "स्वीकृत उच्च शिक्षा पाठ्यक्रम में प्रवेश प्राप्त बिहार के छात्र; पिछली योग्यता, आयु और अन्य सहायता संबंधी नियम जांचना आवश्यक।"
+        },
+        "benefits": {
+          "en": "Education loans up to ₹4 lakh for approved study expenses; verify current sanction and repayment terms.",
+          "hi": "स्वीकृत पढ़ाई खर्च के लिए ₹4 लाख तक शिक्षा ऋण; वर्तमान स्वीकृति और भुगतान शर्तें जांचें।"
+        },
+        "application_process": {
+          "en": "Start from the official Bihar youth mission portal and follow its student-portal link; complete DRCC verification as directed.",
+          "hi": "आधिकारिक बिहार युवा मिशन पोर्टल के छात्र लिंक से शुरू करें; निर्देश अनुसार DRCC सत्यापन पूरा करें।"
+        }
+      },
+      "review": [
+        "Confirm full current rules and application availability."
+      ],
+      "review_note": {
+        "en": "Informational summary; confirm all conditions and application availability with the official authority.",
+        "hi": "यह जानकारी का सार है; पूरी शर्तें और आवेदन उपलब्धता आधिकारिक प्राधिकरण से जांचें।"
+      }
     }
   ]
 }

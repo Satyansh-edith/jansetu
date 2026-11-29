@@ -21,7 +21,7 @@ from dataclasses import dataclass
 from dataclasses import field as dc_field
 
 from yojana_sahayak.agent import answer as A
-from yojana_sahayak.agent.discovery import match_schemes, profile_from_text
+from yojana_sahayak.agent.discovery import Profile, match_schemes, profile_from_text
 from yojana_sahayak.config import (
     CLARIFY_MIN, MAX_COMPARE_SCHEMES, MAX_DISCOVERY_RESULTS, MAX_HISTORY_TURNS,
     RELEVANCE_MIN_DEVANAGARI, RELEVANCE_MIN_LATIN, USE_LLM_GENERATION,
@@ -80,6 +80,8 @@ class ConversationState:
     last_scheme_ids: list[str] = dc_field(default_factory=list)
     last_field: str = ""
     turns: list[tuple[str, str]] = dc_field(default_factory=list)
+    profile: Profile = dc_field(default_factory=Profile)
+    discovery_scheme_ids: list[str] = dc_field(default_factory=list)
 
     def remember(self, query: str, reply: str, scheme_ids: list[str], fld: str) -> None:
         if scheme_ids:
@@ -90,6 +92,8 @@ class ConversationState:
 
     def reset(self) -> None:
         self.last_scheme_ids, self.last_field, self.turns = [], "", []
+        self.profile = Profile()
+        self.discovery_scheme_ids = []
 
 
 @dataclass
@@ -144,7 +148,8 @@ def has_domain_words(query: str) -> bool:
 def _kb_sources(schemes, fld: str) -> list[dict]:
     as_of = load_kb().as_of
     return [{"scheme": s.title("en"), "scheme_id": s.id, "field": fld or "description",
-             "url": s.source_url, "as_of": as_of, "kind": "kb", "helpline": s.helpline}
+             "url": s.source_url, "as_of": as_of, "kind": "kb", "helpline": s.helpline,
+             "level": s.level, "states": s.states, "checked": s.checked}
             for s in schemes]
 
 
@@ -160,6 +165,32 @@ def _scheme_response(intent: str, schemes, fld: str, lang: str) -> Response:
                     sources=_kb_sources(schemes, fld), suggestions=suggestions)
 
 
+def discover(profile: Profile, lang: str, state: ConversationState | None = None) -> Response:
+    """One discovery path for chat and the form, with session-scoped profile memory."""
+    matches = match_schemes(profile, limit=MAX_DISCOVERY_RESULTS)
+    if state is not None:
+        state.profile = profile
+        state.discovery_scheme_ids = [m.scheme.id for m in matches]
+        state.last_scheme_ids, state.last_field = [], ""
+    if not matches:
+        message = ("इस जानकारी से मेरी सूची में कोई योजना नहीं मिली। अपनी जानकारी बदलें या myscheme.gov.in पर खोजें।"
+                   if lang == "hi" else
+                   "No scheme in my list matches these details. Update your profile or search myscheme.gov.in.")
+        return Response(DISCOVERY, lang, A.profile_summary(profile, lang) + "\n\n" + message, message)
+    display, speech = A.discovery_answer(matches, lang)
+    covered_states = {s for record in load_kb().schemes for s in record.states}
+    if not profile.state:
+        display += ("\n\nराज्य योजनाएं भी देखने के लिए अपना राज्य बताएं।" if lang == "hi" else
+                    "\n\nTell me your state to include the state schemes in this catalogue.")
+    elif profile.state not in covered_states:
+        display += ("\n\nआपके राज्य की योजनाएं अभी इस सूची में नहीं हैं; ऊपर केंद्र की योजनाएं हैं।" if lang == "hi" else
+                    "\n\nThis catalogue does not yet cover your state's schemes; these are central schemes.")
+    return Response(DISCOVERY, lang, A.profile_summary(profile, lang) + "\n\n" + display, speech,
+                    schemes=[m.scheme.id for m in matches],
+                    sources=_kb_sources([m.scheme for m in matches], ""),
+                    suggestions=[A.suggestions_for(m.scheme, lang)[0] for m in matches[:3]])
+
+
 def respond(query: str, retriever, state: ConversationState | None = None,
             lang_pref: str = "auto") -> Response:
     """Route ``query`` and build the response. ``retriever`` is only used when needed."""
@@ -168,6 +199,16 @@ def respond(query: str, retriever, state: ConversationState | None = None,
     lang = answer_language(q_lang, lang_pref)
     if not query:
         return Response(EMPTY, lang, A.EMPTY[lang], A.EMPTY[lang])
+
+    command = " ".join(words(query))
+    if command in {"reset profile", "clear profile", "new conversation", "मेरी जानकारी मिटाएं"}:
+        if state is not None:
+            state.reset()
+        message = "आपकी जानकारी मिटा दी गई है।" if lang == "hi" else "Your session profile has been cleared."
+        return Response(CLARIFY, lang, message, message)
+    if command in {"my profile", "show my profile", "मेरी जानकारी", "mera profile"}:
+        message = A.profile_summary(state.profile if state else Profile(), lang)
+        return Response(CLARIFY, lang, message, message)
 
     kind = greeting_kind(query)
     if kind:
@@ -185,6 +226,15 @@ def respond(query: str, retriever, state: ConversationState | None = None,
         schemes = [kb.get(i) for i in state.last_scheme_ids if kb.get(i)]
         return _scheme_response(FOLLOWUP, schemes, fld or state.last_field, lang) if schemes else None
 
+    if state and state.discovery_scheme_ids and fld not in ("", "description"):
+        if any(w in words(query) for w in _REFERS_BACK) or command in {"documents", "benefits", "eligibility", "how to apply"}:
+            candidates = [load_kb().get(sid) for sid in state.discovery_scheme_ids]
+            if len(candidates) == 1:
+                return _scheme_response(FOLLOWUP, candidates, fld, lang)
+            message = "किस योजना के बारे में जानना चाहते हैं?" if lang == "hi" else "Which scheme would you like to explore?"
+            return Response(CLARIFY, lang, message, message,
+                            suggestions=[A.suggestions_for(s, lang)[0] for s in candidates[:3]])
+
     if refers_back(query, state):
         resp = _followup()
         if resp:
@@ -197,15 +247,8 @@ def respond(query: str, retriever, state: ConversationState | None = None,
             return resp
 
     if not profile.is_empty():
-        matches = match_schemes(profile, limit=MAX_DISCOVERY_RESULTS)
-        if matches:
-            display, speech = A.discovery_answer(matches, lang)
-            return Response(
-                DISCOVERY, lang, display, speech,
-                schemes=[m.scheme.id for m in matches],
-                sources=_kb_sources([m.scheme for m in matches], ""),
-                suggestions=[A.suggestions_for(m.scheme, lang)[0] for m in matches[:3]],
-            )
+        profile = state.profile.merge(profile) if state is not None else profile
+        return discover(profile, lang, state)
 
     # Semantic search over curated + long-tail facts.
     results = retriever.retrieve(query, top_k=3, field=fld)

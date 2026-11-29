@@ -50,7 +50,7 @@ def run(fix: bool = False) -> int:
     from yojana_sahayak.offline import enable_offline_if_ready, required_models
 
     r = Report()
-    print("\nYojana Sahayak — pre-flight check\n")
+    print("\nJanSetu — pre-flight check\n")
 
     # 1. Environment ------------------------------------------------------------
     print("Environment")
@@ -68,6 +68,8 @@ def run(fix: bool = False) -> int:
            "" if asr_mod else "pip install -e '.[mac]'  (or '.[cpu]' on Linux)")
     r.line(OK if shutil.which("ffmpeg") else WARN, "ffmpeg",
            "" if shutil.which("ffmpeg") else "brew install ffmpeg (needed for uploaded mp3/webm audio)")
+    r.line(OK if shutil.which("ffprobe") else WARN, "ffprobe",
+           "" if shutil.which("ffprobe") else "brew install ffmpeg (needed for gradio audio output)")
 
     # 2. Models -----------------------------------------------------------------
     print("\nModels (local cache)")

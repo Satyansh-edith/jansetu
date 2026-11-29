@@ -1,4 +1,4 @@
-# Yojana Sahayak Instruct — Curated (v2.0)
+# JanSetu Instruct — Curated (v2.0)
 
 Bilingual (English + Hindi/Hinglish) instruction-tuning corpus on Indian
 government welfare schemes, curated for de-duplication and benchmark integrity.

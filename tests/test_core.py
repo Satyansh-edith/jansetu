@@ -1,5 +1,5 @@
 """
-Regression tests for Yojana Sahayak.
+Regression tests for JanSetu.
 
 Run: pytest tests/
 """

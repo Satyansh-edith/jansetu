@@ -159,9 +159,12 @@ def record_mic(duration: int = RECORD_DURATION_SEC) -> str:
     from scipy.io import wavfile
 
     print(f"  Recording {duration}s... SPEAK NOW")
-    audio = sd.rec(int(duration * SAMPLE_RATE), samplerate=SAMPLE_RATE,
-                   channels=1, dtype="float32")
-    sd.wait()
+    try:
+        audio = sd.rec(int(duration * SAMPLE_RATE), samplerate=SAMPLE_RATE,
+                       channels=1, dtype="float32")
+        sd.wait()
+    except Exception as exc:
+        raise RuntimeError(f"Microphone recording failed: {exc}. Ensure microphone access is allowed.") from exc
     print("  ✓ Recording done")
     audio_int16 = (audio * 32767).astype("int16")
     with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as tmp:

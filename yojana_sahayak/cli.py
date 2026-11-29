@@ -1,5 +1,5 @@
 """
-Command-line interface for Yojana Sahayak.
+Command-line interface for JanSetu.
 
     yojana-cli --text "PM Kisan ke liye kaun eligible hai?"
     yojana-cli --chat                  # interactive text conversation (keeps context)
@@ -37,7 +37,7 @@ def _print_result(result) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(
-        description="Yojana Sahayak — offline assistant for Indian government schemes")
+        description="JanSetu — offline assistant for Indian government schemes")
     mode = ap.add_mutually_exclusive_group()
     mode.add_argument("--text", type=str, help="Answer one typed question")
     mode.add_argument("--chat", action="store_true", help="Interactive text conversation")
@@ -96,7 +96,7 @@ def main() -> None:
 
     if args.chat:
         state = ConversationState()
-        print("Yojana Sahayak — type a question (Hindi/English), 'new' to reset, Ctrl+C to exit.")
+        print("JanSetu — type a question (Hindi/English), 'new' to reset, Ctrl+C to exit.")
         try:
             while True:
                 q = input("\n> ").strip()
@@ -114,7 +114,7 @@ def main() -> None:
         from yojana_sahayak.asr.whisper import record_mic
         from yojana_sahayak.tts.speaker import play
         state = ConversationState()
-        print("Yojana Sahayak — voice mode. Press ENTER, speak for 6 seconds. Ctrl+C to exit.")
+        print("JanSetu — voice mode. Press ENTER, speak for 6 seconds. Ctrl+C to exit.")
         try:
             while True:
                 input("\n  Press ENTER to speak...")

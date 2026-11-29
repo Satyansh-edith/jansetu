@@ -148,6 +148,8 @@ class YojanaPipeline:
 
         if state is not None:
             keep = resp.schemes if resp.intent in (SCHEME, COMPARE, FOLLOWUP) else []
+            if keep:
+                state.discovery_scheme_ids = []
             state.remember(result.query_clean, resp.speech, keep, resp.field)
 
         if speak:
