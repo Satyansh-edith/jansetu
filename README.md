@@ -1,5 +1,7 @@
 # 🇮🇳 JanSetu — जनसेतु
 
+**Vercel frontend:** A standalone web catalogue is ready to deploy from this repository. See [VERCEL.md](VERCEL.md) for exact settings and feature boundaries.
+
 > **Navigator development plan:** See [README_NAVIGATOR_PLAN.md](README_NAVIGATOR_PLAN.md) for the project review, feature milestones, acceptance criteria, and run/test/debug workflow.
 
 
