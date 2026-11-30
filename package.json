@@ -1,1 +1,15 @@
-{"name":"jansetu-web","private":true,"version":"1.0.0","scripts":{"build":"node scripts/build-web.mjs"},"engines":{"node":">=20"},"devDependencies":{"fflate":"^0.8.3"}}
+{
+  "name": "jansetu-web",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "build": "node scripts/build-web.mjs",
+    "test:web": "node --test tests/frontend.test.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "fflate": "^0.8.3"
+  }
+}

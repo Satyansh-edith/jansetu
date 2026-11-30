@@ -1,0 +1,11 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {recommend,namedSchemes,questionField} from '../frontend/matching.mjs';
+const schemes=JSON.parse(readFileSync(new URL('../data/schemes_kb.json',import.meta.url))).schemes;
+const base={audiences:['farmer'],needs:['loan'],age:35,gender:'male',state:''};
+test('farmer loan supports alternative KCC audiences',()=>{assert(recommend(schemes,base).some(r=>r.scheme.id==='kcc'));assert(recommend(schemes,{...base,audiences:['fisher']}).some(r=>r.scheme.id==='kcc'));assert(!recommend(schemes,{...base,audiences:['student']}).some(r=>r.scheme.id==='kcc'))});
+test('state and age constraints prevent contradictory matches',()=>{assert(!recommend(schemes,{...base,age:12}).some(r=>r.scheme.id==='kcc'));const p={...base,audiences:['student'],needs:['education'],state:'Bihar'};assert(recommend(schemes,p).some(r=>r.scheme.id==='bihar-student-credit'));assert(!recommend(schemes,{...p,state:''}).some(r=>r.scheme.states?.length));assert(!recommend(schemes,{...p,state:'Kerala'}).some(r=>r.scheme.states?.length))});
+test('female-only schemes excluded for male applicant',()=>{const p={...base,audiences:['woman'],needs:['income'],state:'Odisha'};assert(!recommend(schemes,p).some(r=>r.scheme.id==='odisha-subhadra'));assert(recommend(schemes,{...p,gender:'female'}).some(r=>r.scheme.id==='odisha-subhadra'))});
+test('named matching supports Hindi, punctuation and ambiguity',()=>{assert(namedSchemes(schemes,'पीएम किसान के लाभ?').some(s=>s.id==='pm-kisan'));assert.equal(namedSchemes(schemes,'PM-KISAN eligibility')[0].id,'pm-kisan');assert(namedSchemes(schemes,'PM Kisan and Kisan Credit Card').length>=2);assert.equal(namedSchemes(schemes,'weather tomorrow').length,0)});
+test('documents are not fabricated from eligibility',()=>{assert.equal(questionField('What documents are needed?'),'documents');assert.equal(questionField('इसके लिए आवेदन कैसे करें?'),'application_process')});

@@ -31,3 +31,11 @@ Vercel build documentation: https://vercel.com/docs/builds/configure-a-build
 
 ## Local download
 The Download full app button serves `/downloads/JanSetu-Local-App.zip`. Every build generates it from an explicit source allowlist in `scripts/package-local.mjs`; no manual ZIP refresh is needed. Windows setup/start scripts and Mac/Linux instructions are included. This does not host the AI backend online.
+
+## Guided discovery and catalogue chatbot
+
+The checkbox form matches the catalogue's audience/needs and available age, gender, occupation and state constraints. It explains matches and missing basic checks. These suggestions do not evaluate income, land holdings or complete household rules. All 36 states/UTs can be selected, while only seven currently have state-scheme records.
+
+The compact chatbot answers named-scheme questions from stored descriptions, eligibility, benefits and application guidance. It keeps the selected scheme for explicit follow-ups, offers choices for ambiguous names, links to official sources, and declines unsupported requests. Document questions disclose that a separate verified checklist is unavailable. It is a deterministic catalogue helper, not a generative AI model or live government portal. No API key is needed. Chat and form data stay in the browser tab; New conversation clears chat, and Clear answers resets the form.
+
+Run `npm run test:web` for matching regressions and `npm run build` before deployment.
