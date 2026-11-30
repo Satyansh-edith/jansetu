@@ -54,3 +54,5 @@ data/.index_cache/
 data/feedback/
 eval/*_report.json
 tmp/
+
+node_modules/

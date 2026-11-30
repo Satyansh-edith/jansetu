@@ -1,0 +1,41 @@
+JANSETU — FULL LOCAL APP
+
+This is Python source code, not a standalone installer. Extract the entire ZIP
+before starting. Models are downloaded from Hugging Face on first use; allow
+several GB of disk space and internet access during setup. 8 GB RAM is recommended.
+
+WINDOWS 10/11 x64
+1. Install Python 3.11 x64 from python.org (include the Python launcher).
+2. Install the Microsoft Visual C++ x64 runtime if missing.
+3. Double-click setup-windows.bat. It creates .venv and installs dependencies.
+4. Double-click start-windows.bat. Open http://127.0.0.1:7860 once ready.
+   Keep the terminal open; Ctrl+C stops the server.
+
+MAC / LINUX
+Install Python 3.11. In a terminal inside the extracted jansetu folder:
+  python3.11 -m venv .venv
+  .venv/bin/python -m pip install --upgrade pip
+Apple Silicon Mac:
+  .venv/bin/python -m pip install -e ".[demo,mcp,mac]"
+Linux / Intel Mac:
+  .venv/bin/python -m pip install -e ".[demo,mcp,cpu,mic]"
+Start:
+  .venv/bin/python -m yojana_sahayak.cli --gradio
+Open http://127.0.0.1:7860 when ready.
+
+AUDIO
+Install FFmpeg and ensure ffmpeg/ffprobe are on PATH for browser audio conversion.
+For Hindi/English spoken answers on Windows/Linux, install eSpeak NG.
+On Mac, install Hindi Lekha and English Rishi system voices.
+Allow your browser to use the microphone. Without TTS, answers remain readable.
+
+OTHER INTERFACES
+Use the same virtual-environment Python to run:
+  -m yojana_sahayak.cli --chat       (text conversation)
+  -m yojana_sahayak.cli --voice      (CLI microphone input)
+  -m yojana_sahayak.mcp.server       (MCP over stdio, for an MCP client)
+
+This ZIP contains application source and the scheme catalogue, not model weights,
+API credentials, recordings, or another user's conversations. Once models are cached,
+core answers work locally offline. Official source websites require internet.
+Read README.md for detailed setup, model checks, and prototype limitations.

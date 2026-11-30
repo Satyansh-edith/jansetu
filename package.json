@@ -1,1 +1,1 @@
-{"name":"jansetu-web","private":true,"version":"1.0.0","scripts":{"build":"node scripts/build-web.mjs"},"engines":{"node":">=20"}}
+{"name":"jansetu-web","private":true,"version":"1.0.0","scripts":{"build":"node scripts/build-web.mjs"},"engines":{"node":">=20"},"devDependencies":{"fflate":"^0.8.3"}}

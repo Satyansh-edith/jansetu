@@ -12,7 +12,7 @@ Authorize Vercel to access this private repository.
 
 The root `vercel.json` supplies these build settings. Click Deploy; subsequent pushes to main trigger deployments when the Git integration is connected.
 
-The build copies only frontend files, the scheme catalogue and the background asset into `dist`. Python code, recordings, local feedback, environment files and model weights are not deployed.
+The build copies only frontend files, the scheme catalogue and the background asset into `dist`. A downloadable ZIP intentionally includes Python application source, setup scripts, and the catalogue. Recordings, local feedback, environment files and model weights are excluded. Visitors can download the ZIP without GitHub access; the repository can remain private.
 
 ## Included
 
@@ -28,3 +28,6 @@ Run `npm run build`, then `python -m http.server 8088 --directory dist` and open
 The data is rebuilt from `data/schemes_kb.json` on every deployment.
 
 Vercel build documentation: https://vercel.com/docs/builds/configure-a-build
+
+## Local download
+The Download full app button serves `/downloads/JanSetu-Local-App.zip`. Every build generates it from an explicit source allowlist in `scripts/package-local.mjs`; no manual ZIP refresh is needed. Windows setup/start scripts and Mac/Linux instructions are included. This does not host the AI backend online.
